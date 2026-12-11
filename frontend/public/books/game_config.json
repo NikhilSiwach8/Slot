@@ -1,0 +1,237 @@
+{
+    "providerName": "winterlights_studio",
+    "gameName": "WINTERLIGHTS: THE MIDNIGHT CURRENT",
+    "gameID": "winterlights",
+    "rtp": 0.962,
+    "numReels": 6,
+    "numRows": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+    ],
+    "betModes": {
+        "base": {
+            "cost": 1.0,
+            "feature": true,
+            "buyBonus": false,
+            "rtp": 0.962,
+            "max_win": 10000
+        },
+        "ante": {
+            "cost": 1.25,
+            "feature": true,
+            "buyBonus": false,
+            "rtp": 0.962,
+            "max_win": 10000
+        },
+        "superante": {
+            "cost": 2.0,
+            "feature": true,
+            "buyBonus": false,
+            "rtp": 0.962,
+            "max_win": 10000
+        }
+    },
+    "symbols": [
+        {
+            "W": {
+                "paytable": null,
+                "special_properties": [
+                    "wild",
+                    "multiplier"
+                ]
+            }
+        },
+        {
+            "FM": {
+                "paytable": null,
+                "special_properties": [
+                    "wild",
+                    "multiplier"
+                ]
+            }
+        },
+        {
+            "L2": {
+                "paytable": [
+                    {
+                        "3": 0.1
+                    },
+                    {
+                        "4": 0.1
+                    },
+                    {
+                        "5": 0.2
+                    },
+                    {
+                        "6": 0.4
+                    }
+                ]
+            }
+        },
+        {
+            "H4": {
+                "paytable": [
+                    {
+                        "3": 0.1
+                    },
+                    {
+                        "4": 0.3
+                    },
+                    {
+                        "5": 0.6
+                    },
+                    {
+                        "6": 1.5
+                    }
+                ]
+            }
+        },
+        {
+            "L3": {
+                "paytable": [
+                    {
+                        "3": 0.1
+                    },
+                    {
+                        "4": 0.1
+                    },
+                    {
+                        "5": 0.2
+                    },
+                    {
+                        "6": 0.3
+                    }
+                ]
+            }
+        },
+        {
+            "S": {
+                "paytable": null,
+                "special_properties": [
+                    "scatter"
+                ]
+            }
+        },
+        {
+            "WE": {
+                "paytable": null,
+                "special_properties": [
+                    "wild",
+                    "multiplier"
+                ]
+            }
+        },
+        {
+            "WF": {
+                "paytable": null,
+                "special_properties": [
+                    "wild",
+                    "multiplier"
+                ]
+            }
+        },
+        {
+            "H2": {
+                "paytable": [
+                    {
+                        "3": 0.2
+                    },
+                    {
+                        "4": 0.5
+                    },
+                    {
+                        "5": 1.0
+                    },
+                    {
+                        "6": 3.0
+                    }
+                ]
+            }
+        },
+        {
+            "L1": {
+                "paytable": [
+                    {
+                        "3": 0.1
+                    },
+                    {
+                        "4": 0.1
+                    },
+                    {
+                        "5": 0.2
+                    },
+                    {
+                        "6": 0.5
+                    }
+                ]
+            }
+        },
+        {
+            "H5": {
+                "paytable": [
+                    {
+                        "3": 0.1
+                    },
+                    {
+                        "4": 0.2
+                    },
+                    {
+                        "5": 0.5
+                    },
+                    {
+                        "6": 1.0
+                    }
+                ]
+            }
+        },
+        {
+            "M": {
+                "paytable": null,
+                "special_properties": [
+                    "mystery"
+                ]
+            }
+        },
+        {
+            "H1": {
+                "paytable": [
+                    {
+                        "3": 0.3
+                    },
+                    {
+                        "4": 0.6
+                    },
+                    {
+                        "5": 1.5
+                    },
+                    {
+                        "6": 5.0
+                    }
+                ]
+            }
+        },
+        {
+            "H3": {
+                "paytable": [
+                    {
+                        "3": 0.2
+                    },
+                    {
+                        "4": 0.4
+                    },
+                    {
+                        "5": 0.8
+                    },
+                    {
+                        "6": 2.0
+                    }
+                ]
+            }
+        }
+    ],
+    "paddingReels": {}
+}

@@ -1,0 +1,85 @@
+:root {
+  --gold: #f3cf7a;
+  --ice: #9fe6ff;
+  --ink: #070b1f;
+  --panel: rgba(8, 12, 36, 0.82);
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #f4f1e6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; touch-action: manipulation; }
+#game { position: fixed; inset: 0; }
+#game canvas { display: block; }
+#hud { position: fixed; inset: 0; pointer-events: none; }
+.hud > * { pointer-events: auto; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible, select:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
+
+#loading { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; background: radial-gradient(circle at 50% 40%, #13245a, #050b24 70%); z-index: 10; }
+#loading[hidden] { display: none; }
+#loading p { letter-spacing: 0.2em; color: var(--ice); }
+#loading .flake { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; border: 3px dashed var(--gold); animation: turn 3s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+.top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: max(10px, env(safe-area-inset-top)) 16px 0; gap: 12px; }
+.scene { font-size: 14px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--ice); text-shadow: 0 0 8px #000; }
+.fs { padding: 6px 16px; border-radius: 999px; background: var(--panel); border: 1px solid var(--gold); color: var(--gold); letter-spacing: 0.12em; font-weight: 700; }
+.tools { display: flex; gap: 8px; }
+.icon { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(159, 230, 255, 0.5); background: var(--panel); font-size: 18px; }
+.icon[aria-pressed='false'] { opacity: 0.45; text-decoration: line-through; }
+
+.demo { position: absolute; top: 44px; left: 16px; font-size: 12px; padding: 4px 12px; border-radius: 6px; background: rgba(120, 30, 60, 0.85); letter-spacing: 0.08em; white-space: nowrap; }
+.toast { position: absolute; top: 92px; left: 50%; transform: translateX(-50%); max-width: min(92vw, 640px); display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-radius: 10px; background: rgba(40, 8, 24, 0.92); border: 1px solid #ff6b8a; }
+.toast[hidden] { display: none; }
+.toast .retry { border: 1px solid var(--gold); background: transparent; border-radius: 6px; padding: 4px 10px; }
+
+.bar { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: auto auto 1fr auto auto auto; align-items: center; gap: 14px; padding: 10px 18px max(10px, env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(5, 8, 26, 0.95), rgba(5, 8, 26, 0.6) 70%, transparent); }
+.stat label { display: block; font-size: 11px; letter-spacing: 0.2em; color: var(--ice); }
+.stat b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.betrow { display: flex; align-items: center; gap: 8px; }
+.betrow button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--gold); background: var(--panel); font-size: 20px; line-height: 1; }
+.modes { display: flex; gap: 8px; justify-content: center; }
+.modes button { display: grid; text-align: left; padding: 6px 12px; border-radius: 10px; border: 1px solid rgba(243, 207, 122, 0.35); background: var(--panel); min-width: 120px; }
+.modes button small { font-size: 11px; opacity: 0.75; }
+.modes button[aria-checked='true'] { border-color: var(--gold); box-shadow: 0 0 14px rgba(243, 207, 122, 0.45) inset; }
+.spin { width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--gold); background: radial-gradient(circle at 40% 35%, #ffeab0, #c98b22 55%, #5a3200); color: #1d1200; font-weight: 900; letter-spacing: 0.12em; box-shadow: 0 0 24px rgba(255, 200, 90, 0.5); transition: transform 0.12s ease-out; }
+.spin:active { transform: scale(0.96); }
+.spin.spinning { animation: glow 1.2s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 40px rgba(159, 230, 255, 0.8); } }
+.side { display: grid; gap: 6px; }
+.turbo, .auto select { padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(159, 230, 255, 0.5); background: var(--panel); color: inherit; font: inherit; font-size: 12px; letter-spacing: 0.1em; }
+.turbo[aria-pressed='true'] { border-color: var(--gold); color: var(--gold); }
+.win b { color: var(--gold); }
+
+dialog.rules { max-width: min(92vw, 760px); max-height: 86vh; overflow: auto; background: #0b1230; color: inherit; border: 1px solid var(--gold); border-radius: 16px; padding: 20px 24px; }
+dialog.rules::backdrop { background: rgba(0, 0, 0, 0.7); }
+.rules h2 { margin-top: 0; letter-spacing: 0.08em; color: var(--gold); }
+.rules h3 { color: var(--ice); margin-bottom: 6px; }
+.rules img { width: 34px; height: 34px; vertical-align: middle; }
+.rules table { width: 100%; border-collapse: collapse; }
+.rules td, .rules th { padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-align: center; }
+.rules td:nth-child(2) { text-align: left; }
+.rules .fine { font-size: 12px; opacity: 0.75; }
+.rules form button { margin-top: 12px; padding: 8px 18px; border-radius: 8px; border: 1px solid var(--gold); background: transparent; }
+
+@media (max-width: 900px), (orientation: portrait) {
+  .demo { white-space: normal; max-width: 46vw; font-size: 10px; }
+  .scene { font-size: 11px; }
+  .bar { gap: 8px; padding-left: 10px; padding-right: 10px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: 'modes modes modes' 'bal spin bet' 'side spin win'; row-gap: 6px; }
+  .modes { grid-area: modes; }
+  .modes button { min-width: 0; flex: 1; padding: 4px 8px; }
+  .modes small { display: none; }
+  .stat:first-child { grid-area: bal; }
+  .stat.bet { grid-area: bet; justify-self: end; }
+  .spin { grid-area: spin; width: 84px; height: 84px; }
+  .side { grid-area: side; grid-auto-flow: column; justify-content: start; }
+  .stat.win { grid-area: win; justify-self: end; }
+  .stat b { font-size: 15px; white-space: nowrap; }
+  .betrow { gap: 4px; }
+  .betrow button { width: 28px; height: 28px; }
+  .modes button b { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin.spinning, #loading .flake { animation: none; }
+}
