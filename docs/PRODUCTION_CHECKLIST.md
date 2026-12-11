@@ -38,7 +38,7 @@ flowchart TD
 - [x] Payouts are multiples of 0.1x.
 - [x] 53 pytest checks (`math/winterlights/tests`).
 - [x] Mystery "Reserved" awards one Mega Feature Spin (approved; still configurable via `reserved_award`)
-- [ ] **DECISION**: accept 6×4 (4,096 ways) instead of 6×5.
+- [x] 6×4 grid (4,096 ways) approved in place of 6×5
 - [ ] Optional: 5–10M books in the heavy strata to narrow the model CI.
 
 ## Frontend / RGS

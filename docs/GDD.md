@@ -1,6 +1,6 @@
 # WINTERLIGHTS: THE MIDNIGHT CURRENT — Game Design Document
 
-Status: math final candidate (1M books per mode, verified), frontend playable (demo + RGS). Open decision: the 6×4 grid (§2).
+Status: math final candidate (1M books per mode, verified), frontend playable (demo + RGS). No open product decisions.
 
 ## 1. Pitch
 
@@ -19,7 +19,7 @@ A Christmas fantasy slot set on the longest night. Winter Wilds ride the **Midni
 
 | Brief | Built | Why |
 |---|---|---|
-| 6×5 grid with "4,096 ways" | **6×4 = 4,096 ways** | 6×5 is 15,625 ways, so the brief contradicts itself. Pays must be multiples of 0.1x (SDK book rule). With 15,625 ways the lowest legal pays made low-symbol hits far too generous to reach 96% at high volatility. 6×4 matches the stated ways count. |
+| 6×5 grid with "4,096 ways" | **6×4 = 4,096 ways** | 6×5 is 15,625 ways, so the brief contradicts itself. Pays must be multiples of 0.1x (SDK book rule). With 15,625 ways the lowest legal pays made low-symbol hits far too generous to reach 96% at high volatility. 6×4 matches the stated ways count. **Approved.** |
 | Frost Marks / Wilds persisting between spins | Persistence **within one round**: base Current respins, and across free spins inside a bonus | Stake rounds must be stateless (no carry-over between bets). |
 | 8 "modes" | 3 Stake bet modes (Base 1x, Ante 1.25x, Super Ante 2x); Mini/Mega Feature Spins, Vault, Eternal, Forbidden Star and Mystery are in-round features | A Stake bet mode is a priced bet type. The features trigger inside rounds of every mode. A buy-feature mode can be added later (see §9). |
 | Mystery trigger unspecified | A **Mystery Gift** symbol (M) lands on reels 2–5 | Gives the outcome a visible cause; the outcome is fixed by the book before any animation. |
