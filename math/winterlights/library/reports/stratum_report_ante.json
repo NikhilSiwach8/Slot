@@ -1,33 +1,33 @@
 {
   "mode": "ante",
   "cost": 1.25,
-  "rtp": 0.9619999997879078,
-  "rtp_standard_error": 0.00579236727641452,
+  "rtp": 0.9619999997691713,
+  "rtp_standard_error": 0.00578997129551228,
   "rtp_95ci": [
-    0.9506469599261353,
-    0.9733530396496803
+    0.9506516560299673,
+    0.9733483435083753
   ],
-  "std_dev_per_cost": 34.263492113155436,
-  "hit_frequency": 0.210049376610812,
-  "average_win_when_hit": 5.7248444110497205,
-  "max_win_probability": 1.0160191460999999e-05,
-  "max_win_one_in": 98423.34210319859,
+  "std_dev_per_cost": 34.29777502721816,
+  "hit_frequency": 0.210024462821581,
+  "average_win_when_hit": 5.7255235107207785,
+  "max_win_probability": 1.0181641064e-05,
+  "max_win_one_in": 98215.99423061336,
   "books": 1000000,
   "stratum_probabilities": {
     "vault": 0.00854,
     "eternal": 0.0005422222222222223,
     "forbidden": 1.777777777777778e-05,
-    "mini": 0.004547912267255065,
+    "mini": 0.00448818774503186,
     "mega": 0.0004954500000000001,
     "mystery_none": 1.5854400000000005e-05,
     "mystery_super": 1.5854400000000005e-05,
     "mystery_hidden": 3.963600000000001e-06,
     "mystery_reserved": 3.963600000000001e-06,
-    "base": 0.9858170017327451
+    "base": 0.9858767262549685
   },
   "rtp_contribution_by_stratum": {
-    "base": 0.40250356123227016,
-    "mini": 0.042469064198906545,
+    "base": 0.40252794642023665,
+    "mini": 0.04191134795033054,
     "mega": 0.08239040243145003,
     "vault": 0.24620164697333338,
     "eternal": 0.1373790629866667,
@@ -35,11 +35,12 @@
     "mystery_none": 5.328600422400002e-06,
     "mystery_super": 0.004154245524057601,
     "mystery_hidden": 0.008348483846102404,
-    "mystery_reserved": 0.00011581255523520006
+    "mystery_reserved": 0.0006491436158448003
   },
   "feature_frequency": {
-    "mini_feature": 0.004547912267255065,
+    "mini_feature": 0.00448818774503186,
     "mega_feature": 0.0004954500000000001,
+    "mega_feature_any": 0.0004994136000000002,
     "solstice_vault_scatter": 0.00854,
     "eternal_solstice_scatter": 0.0005422222222222223,
     "forbidden_star_scatter": 1.777777777777778e-05,
@@ -77,12 +78,12 @@
     },
     "mystery_reserved": {
       "n": 20000,
-      "mean": 36.523790000000005,
-      "sd": 93.68268876555912,
-      "hit": 0.9959,
-      "max": 4349.1,
+      "mean": 204.720335,
+      "sd": 1002.7035395212267,
+      "hit": 0.64175,
+      "max": 10000.0,
       "min": 0.0,
-      "maxwin_share": 0.0
+      "maxwin_share": 0.0056
     },
     "vault": {
       "n": 120000,
@@ -142,67 +143,67 @@
   "payout_distribution": [
     {
       "range": "0x",
-      "probability": 0.789950623389188
+      "probability": 0.789975537178419
     },
     {
       "range": "[0.1x, 1x)",
-      "probability": 0.1275354061358
+      "probability": 0.12753300251174
     },
     {
       "range": "[1x, 2x)",
-      "probability": 0.032335224592018
+      "probability": 0.032331114420411
     },
     {
       "range": "[2x, 5x)",
-      "probability": 0.023333467553184002
+      "probability": 0.023327533558431
     },
     {
       "range": "[5x, 10x)",
-      "probability": 0.011993308343971
+      "probability": 0.011989356155679
     },
     {
       "range": "[10x, 20x)",
-      "probability": 0.006937746331458
+      "probability": 0.00693460456717
     },
     {
       "range": "[20x, 50x)",
-      "probability": 0.004664491876823
+      "probability": 0.00466151242282
     },
     {
       "range": "[50x, 100x)",
-      "probability": 0.001836597842672
+      "probability": 0.001835224119276
     },
     {
       "range": "[100x, 250x)",
-      "probability": 0.001002364967475
+      "probability": 0.001001482569881
     },
     {
       "range": "[250x, 500x)",
-      "probability": 0.000230117917406
+      "probability": 0.000229925260641
     },
     {
       "range": "[500x, 1000x)",
-      "probability": 8.9795194616e-05
+      "probability": 8.975374975199999e-05
     },
     {
       "range": "[1000x, 2500x)",
-      "probability": 5.7848243355999996e-05
+      "probability": 5.7875712445e-05
     },
     {
       "range": "[2500x, 5000x)",
-      "probability": 1.4862006317e-05
+      "probability": 1.4891157886e-05
     },
     {
       "range": "[5000x, 10000x)",
-      "probability": 7.985414255e-06
+      "probability": 8.004974385e-06
     },
     {
       "range": "10000x (max win)",
-      "probability": 1.0160191460999999e-05
+      "probability": 1.0181641064e-05
     }
   ],
   "calibrated": {
-    "p_mini": 0.004589678340150433,
+    "p_mini": 0.004529405333567322,
     "p_mega": 0.0005,
     "p_mystery": 4e-05
   }

@@ -85,13 +85,13 @@ Wilds never land on reel 1, because ways must start from a reel-1 symbol in the 
 |---|---:|---:|---:|
 | Cost | 1x | 1.25x | 2x |
 | RTP | 96.20% | 96.20% | 96.20% |
-| Mini Feature Spin | 1 in 144 | 1 in 220 | 1 in 27 |
-| Mega Feature Spin | 1 in 2,515 | 1 in 2,018 | 1 in 402 |
+| Mini Feature Spin | 1 in 145 | 1 in 223 | 1 in 28 |
+| Mega Feature Spin (incl. Mystery Reserved) | 1 in 2,500 | 1 in 2,002 | 1 in 402 |
 | Solstice Vault | 1 in 174 | 1 in 117 | 1 in 174 |
 | Eternal Solstice (any route) | 1 in 3,100 | 1 in 1,792 | 1 in 3,008 |
 | Forbidden Star (any route) | 1 in 87,922 | 1 in 45,995 | 1 in 72,157 |
 | Mystery Bonus | 1 in 40,244 | 1 in 25,230 | 1 in 20,122 |
-| 10,000x max win | 1 in 157,080 | 1 in 98,423 | 1 in 49,484 |
+| 10,000x max win | 1 in 156,728 | 1 in 98,216 | 1 in 49,413 |
 
 The full per-feature RTP contributions, confidence intervals and payout distributions are in `math/winterlights/library/reports/math_report.md`.
 

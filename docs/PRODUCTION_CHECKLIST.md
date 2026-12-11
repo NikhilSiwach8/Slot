@@ -36,7 +36,7 @@ flowchart TD
 - [x] Mystery split is exact: 40/40/10/10.
 - [x] Forbidden Star pays ≥ 1,000x in every book.
 - [x] Payouts are multiples of 0.1x.
-- [x] 52 pytest checks (`math/winterlights/tests`).
+- [x] 53 pytest checks (`math/winterlights/tests`).
 - [x] Mystery "Reserved" awards one Mega Feature Spin (approved; still configurable via `reserved_award`)
 - [ ] **DECISION**: accept 6×4 (4,096 ways) instead of 6×5.
 - [ ] Optional: 5–10M books in the heavy strata to narrow the model CI.
@@ -49,7 +49,7 @@ flowchart TD
 - [x] Recovery: an open round found at Authenticate is replayed from its last `/bet/event` marker and settled.
 - [x] EndRound is sent at most once per round and only when the round is active. Failures are retried; a failed settle blocks new bets and shows Retry.
 - [x] Jurisdiction flags honoured: turbo, autoplay, spacebar, slam-stop, fullscreen.
-- [x] 23 vitest checks, including an audit of every exported sample book.
+- [x] 24 vitest checks, including an audit of every exported sample book.
 - [x] Desktop + portrait mobile layouts, checked in headless Chromium.
 - [ ] Final art, animation and audio (current assets are code-authored placeholders).
 - [ ] Localization.
