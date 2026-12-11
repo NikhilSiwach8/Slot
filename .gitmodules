@@ -4,3 +4,4 @@
 [submodule "vendor/slot-engine"]
 	path = vendor/slot-engine
 	url = https://github.com/slot-engine/slot-engine.git
+	ignore = dirty
