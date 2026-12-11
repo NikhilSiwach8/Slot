@@ -26,6 +26,16 @@ NAMES = {
 }
 
 
+AWARD_NAMES = {"none": "No Bonus", "mini": "Mini Feature Spin", "mega": "Mega Feature Spin",
+               "vault": "Solstice Vault", "eternal": "Eternal Solstice", "forbidden": "Forbidden Star"}
+
+
+def name_of(c, config):
+    if c == "mystery_reserved":
+        return f"Mystery -> Reserved ({AWARD_NAMES[config.mystery['reserved_award']]})"
+    return NAMES.get(c, c)
+
+
 def write_reports(config):
     rep_dir = os.path.join(config.library_path, "reports")
     stats_path = os.path.join(config.library_path, "stats_summary.json")
@@ -62,7 +72,7 @@ def write_reports(config):
         for c, p in r["stratum_probabilities"].items():
             s = r["stratum_statistics"][c]
             lines.append(
-                f"| {NAMES.get(c, c)} | {one_in(p)} | {s['n']:,} | {s['mean']:.2f}x | {s['sd']:.2f} | {s['hit']:.3f} | "
+                f"| {name_of(c, config)} | {one_in(p)} | {s['n']:,} | {s['mean']:.2f}x | {s['sd']:.2f} | {s['hit']:.3f} | "
                 f"{s['max']:,.1f}x | {s['maxwin_share']:.4f} | {pct(r['rtp_contribution_by_stratum'][c])} |"
             )
         lines += ["", "Feature frequencies:", ""]

@@ -177,8 +177,8 @@ class GameConfig(Config):
             "outcomes": {"none": 40, "super": 40, "hidden": 10, "reserved": 10},
             # The 10% reserved outcome is deliberately kept separate. Allowed values:
             # "none", "mini", "mega", "vault", "eternal", "forbidden"
-            # PROVISIONAL -- awaiting product approval of the final reward.
-            "reserved_award": "vault",
+            # Approved by product: the Reserved door awards one Mega Feature Spin.
+            "reserved_award": "mega",
             "reels_for_symbol": [1, 2, 3, 4],  # Mystery emblem lands on reels 2-5
         }
 

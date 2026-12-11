@@ -141,6 +141,8 @@ def distribution_report(config, mode, payouts, criteria, weights, probs, stats):
     feature_freq = {
         "mini_feature": probs["mini"],
         "mega_feature": probs["mega"],
+        "mega_feature_any": probs["mega"]
+        + (probs["mystery_reserved"] if config.mystery["reserved_award"] == "mega" else 0),
         "solstice_vault_scatter": probs["vault"],
         "eternal_solstice_scatter": probs["eternal"],
         "forbidden_star_scatter": probs["forbidden"],

@@ -19,7 +19,7 @@ flowchart TD
   K -- Mystery --> N{Doors 40/40/10/10}
   N -- Super --> I
   N -- Hidden --> H
-  N -- Reserved --> R[reserved_award, now Vault] --> J
+  N -- Reserved --> M
   N -- None --> Z
   H & I & J & L & M --> Z[finalWin ≤ 10,000x]
   Z --> Y{payout > 0?}
@@ -37,7 +37,7 @@ flowchart TD
 - [x] Forbidden Star pays ≥ 1,000x in every book.
 - [x] Payouts are multiples of 0.1x.
 - [x] 52 pytest checks (`math/winterlights/tests`).
-- [ ] **DECISION**: what does Mystery "Reserved" award? (now `vault`)
+- [x] Mystery "Reserved" awards one Mega Feature Spin (approved; still configurable via `reserved_award`)
 - [ ] **DECISION**: accept 6×4 (4,096 ways) instead of 6×5.
 - [ ] Optional: 5–10M books in the heavy strata to narrow the model CI.
 

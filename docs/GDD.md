@@ -1,6 +1,6 @@
 # WINTERLIGHTS: THE MIDNIGHT CURRENT — Game Design Document
 
-Status: math final candidate (1M books per mode, verified), frontend playable (demo + RGS). Items needing a decision are marked **DECISION**.
+Status: math final candidate (1M books per mode, verified), frontend playable (demo + RGS). Open decision: the 6×4 grid (§2).
 
 ## 1. Pitch
 
@@ -23,7 +23,7 @@ A Christmas fantasy slot set on the longest night. Winter Wilds ride the **Midni
 | Frost Marks / Wilds persisting between spins | Persistence **within one round**: base Current respins, and across free spins inside a bonus | Stake rounds must be stateless (no carry-over between bets). |
 | 8 "modes" | 3 Stake bet modes (Base 1x, Ante 1.25x, Super Ante 2x); Mini/Mega Feature Spins, Vault, Eternal, Forbidden Star and Mystery are in-round features | A Stake bet mode is a priced bet type. The features trigger inside rounds of every mode. A buy-feature mode can be added later (see §9). |
 | Mystery trigger unspecified | A **Mystery Gift** symbol (M) lands on reels 2–5 | Gives the outcome a visible cause; the outcome is fixed by the book before any animation. |
-| Mystery "Reserved 10%" | Kept at exactly 10%, configurable (`game_config.mystery.reserved_award`: none/mini/mega/vault/eternal/forbidden). **Currently awards the Solstice Vault.** | Never silently redistributed. **DECISION**: confirm what Reserved awards. |
+| Mystery "Reserved 10%" | Kept at exactly 10%, configurable (`game_config.mystery.reserved_award`: none/mini/mega/vault/eternal/forbidden). **Awards one Mega Feature Spin** (approved). | Never silently redistributed. |
 | Optimizer-tuned weights | **Exact stratified weighting** (no optimizer) | The SDK optimizer reweights books and would have distorted the fixed 40/40/10/10 Mystery split and scatter odds. Each stratum gets its analytic probability; the Mini trigger rate is solved in closed form for 96.20%. |
 | Mega multiplier weights 40/30/20/8/2 "to be calibrated" | 5x 55 · 10x 28 · 15x 11 · 25x 4 · 50x 2 | Calibrated so Mega pays far more than Mini (≈18× per trigger) without breaking the 10,000x cap frequency. |
 | Hand-painted art and recorded audio | Layered vector art authored in code; Web Audio synthesis | The image service had no credits and the voice/audio service refused the account, so no AI assets could be made. The art is original but it is not painterly. Final art and audio should replace it (§8). |
@@ -75,7 +75,7 @@ Wilds never land on reel 1, because ways must start from a reel-1 symbol in the 
 | Solstice Vault | 3 Stars | 10 free spins. Moving Wilds carry over between spins; Wild multipliers 1/2/3x. Retrigger +5 on 3+ Stars, max 30 spins |
 | Eternal Solstice | 4 Stars | 12 free spins. 35% of landed Wilds become Eternal reels (2x–10x) that last 3 spins. Retrigger +5, max 30 |
 | The Forbidden Star (Hidden Bonus) | 5+ Stars, or Mystery "Hidden" | 8 spins. An Eternal Wild is on the grid every spin, with stronger Wilds. **Guaranteed ≥ 1,000x**: a shortfall is topped up at the end, shown as the `starGuarantee` event. Never above 10,000x |
-| Mystery Bonus | Mystery Gift lands | Three doors; the chosen door is the book's predetermined outcome. No Bonus 40% · Super Bonus (Eternal Solstice) 40% · Hidden Bonus (Forbidden Star) 10% · Reserved 10% |
+| Mystery Bonus | Mystery Gift lands | Three doors; the chosen door is the book's predetermined outcome. No Bonus 40% · Super Bonus (Eternal Solstice) 40% · Hidden Bonus (Forbidden Star) 10% · Reserved (Mega Feature Spin) 10% |
 
 **Scatter rules.** Stars are evaluated **once**, on the initial base reveal, before any Wild moves. Priority is 5+ > 4 > 3, and only the highest award is given. Random features are only considered on rounds with fewer than 3 Stars, so one round never gets two features.
 

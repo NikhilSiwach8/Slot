@@ -665,7 +665,8 @@ export class GameView implements Presenter {
       case 'featureEnd': {
         const f = FEATURE_TITLES[e.feature];
         this.features.pop();
-        if (e.feature === 'mystery' && e.amount === 0) {
+        // The feature behind the Mystery door already showed its own win; don't count it up twice.
+        if (e.feature === 'mystery') {
           await this.setScene(sceneFor(this.mode, this.features[this.features.length - 1] ?? null));
           return;
         }

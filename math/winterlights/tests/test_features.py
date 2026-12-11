@@ -146,3 +146,14 @@ def test_max_win_cap_never_exceeded_and_ends_round(gs, config):
                 idx = book["events"].index(caps[0])
                 assert not [e for e in book["events"][idx:] if e["type"] in ("reveal", "updateFreeSpin")]
     assert capped > 0
+
+
+def test_reserved_outcome_awards_mega_feature_spin(gs, config):
+    """Product decision: the Reserved Mystery door awards one Mega Feature Spin."""
+    assert config.mystery["reserved_award"] == "mega"
+    book = play(gs, "mystery_reserved", 5)
+    rev = next(e for e in book["events"] if e["type"] == "mysteryReveal")
+    assert rev["outcome"] == "reserved" and rev["awardedFeature"] == "mega"
+    feats = [e["feature"] for e in book["events"] if e["type"] == "featureTrigger"]
+    assert feats == ["mystery", "mega"]
+    assert sum(1 for e in book["events"] if e["type"] == "featureWilds") == 1

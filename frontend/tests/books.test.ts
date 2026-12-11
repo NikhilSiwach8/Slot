@@ -67,3 +67,18 @@ describe('published sample books', () => {
     expect(a.ok).toBe(false);
   });
 });
+
+describe('Mystery Reserved outcome', () => {
+  it('awards exactly one Mega Feature Spin in every mode', () => {
+    for (const mode of ['base', 'ante', 'superante'] as const) {
+      const books = loadSample(mode).strata.find((x) => x.name === 'mystery_reserved')!.books;
+      expect(books.length).toBeGreaterThan(0);
+      for (const b of books) {
+        const reveal = b.events.find((e) => e.type === 'mysteryReveal') as unknown as { outcome: string; awardedFeature: string };
+        expect(reveal).toMatchObject({ outcome: 'reserved', awardedFeature: 'mega' });
+        expect(b.events.filter((e) => e.type === 'featureTrigger' && (e as unknown as { feature: string }).feature === 'mega')).toHaveLength(1);
+        expect(b.events.some((e) => e.type === 'bonusEnter')).toBe(false);
+      }
+    }
+  });
+});

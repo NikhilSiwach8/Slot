@@ -220,7 +220,7 @@ export class Hud {
         <li><b>5 or more Solstice Stars</b> — The Forbidden Star (Hidden Bonus), 8 free spins with an Eternal Wild on every spin and a guaranteed
         win of at least 1,000x the base bet.</li>
         <li>${img('M')} <b>Mystery Bonus</b> — a Mystery Gift opens one of three doors. No Bonus 40%, Super Bonus (Eternal Solstice) 40%,
-        Hidden Bonus (The Forbidden Star) 10%, Reserved 10% (currently awards the Solstice Vault). The result is fixed before the doors appear.</li>
+        Hidden Bonus (The Forbidden Star) 10%, Reserved 10% (one Mega Feature Spin). The result is fixed before the doors appear.</li>
       </ul>
       <p>Solstice Stars are counted once, on the first reveal of a base spin, before any Wild moves. The highest award wins: 5+ before 4 before 3.</p>
       <h3>Bet modes</h3>
