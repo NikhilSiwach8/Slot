@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Math SDK outputs: books and lookup tables are large and fully reproducible
+# (math/winterlights/run.py, deterministic seeds). Reports and small configs are tracked.
+math/winterlights/library/*
+!math/winterlights/library/reports/
+!math/winterlights/library/configs/
+math/winterlights/library/configs/*
+!math/winterlights/library/configs/config.json
+!math/winterlights/library/configs/config_fe_winterlights.json
+!math/winterlights/library/configs/books_*.verification.json
+!math/winterlights/library/stats_summary.json
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/

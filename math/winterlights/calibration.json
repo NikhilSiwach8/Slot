@@ -1,0 +1,20 @@
+{
+  "target_rtp": 0.962,
+  "modes": {
+    "base": {
+      "p_mini": 0.006992046799669538,
+      "p_mega": 0.0004,
+      "p_mystery": 2.5e-05
+    },
+    "ante": {
+      "p_mini": 0.004589678340150433,
+      "p_mega": 0.0005,
+      "p_mystery": 4e-05
+    },
+    "superante": {
+      "p_mini": 0.036597567386454075,
+      "p_mega": 0.0025,
+      "p_mystery": 5e-05
+    }
+  }
+}

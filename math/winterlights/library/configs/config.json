@@ -1,0 +1,93 @@
+{
+    "workingName": "WINTERLIGHTS: THE MIDNIGHT CURRENT",
+    "frontendConfig": {
+        "file": "fe_config.json",
+        "sha256": "ae14bd06fa311516e10d140c009a41b4a023f93cccc457163e50f96e5c5db339"
+    },
+    "gameID": "winterlights",
+    "rtp": 96.2,
+    "betDenomination": 1000,
+    "minDenomination": 10,
+    "providerNumber": 0,
+    "standardForceFile": {
+        "file": "force.json",
+        "sha256": "31d54d4b24fd9c9d8f74fd43e7fbbd139395fb574ec363e0a16ac10f97f2b59e"
+    },
+    "bookShelfConfig": [
+        {
+            "name": "base",
+            "tables": [
+                {
+                    "file": "lookUpTable_base_0.csv",
+                    "sha256": "1dffd5b546ad37ccfcada4b9be94b36ded2e9fd55809abc83266f88b049b59e9"
+                }
+            ],
+            "cost": 1.0,
+            "rtp": 0.962,
+            "std": 34.63,
+            "bookLength": 1000000,
+            "feature": true,
+            "autoEndRoundDisabled": false,
+            "buyBonus": false,
+            "maxWin": 10000,
+            "booksFile": {
+                "file": "books_base.jsonl.zst",
+                "sha256": "9050b384b262fb691f3953cb2d49ddf94f426b91d979c8de9f87df4cba5a4fa7"
+            },
+            "forceFile": {
+                "file": "force_record_base.json",
+                "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+        },
+        {
+            "name": "ante",
+            "tables": [
+                {
+                    "file": "lookUpTable_ante_0.csv",
+                    "sha256": "f9c5f6247e0334d7cedcbda492b3088ad4004a66d37a597834e7ddc99cfe6e4e"
+                }
+            ],
+            "cost": 1.25,
+            "rtp": 0.962,
+            "std": 34.26,
+            "bookLength": 1000000,
+            "feature": true,
+            "autoEndRoundDisabled": false,
+            "buyBonus": false,
+            "maxWin": 10000,
+            "booksFile": {
+                "file": "books_ante.jsonl.zst",
+                "sha256": "5a8b78ea4b702cfc68e743bec9eb5e2b11157d1ccd5e39a7eb3108b250153cac"
+            },
+            "forceFile": {
+                "file": "force_record_ante.json",
+                "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+        },
+        {
+            "name": "superante",
+            "tables": [
+                {
+                    "file": "lookUpTable_superante_0.csv",
+                    "sha256": "5944564d798b942beae8fd531eb33c7b957ceb03eaf951172d0a63687a7ffc7f"
+                }
+            ],
+            "cost": 2.0,
+            "rtp": 0.962,
+            "std": 30.63,
+            "bookLength": 1000000,
+            "feature": true,
+            "autoEndRoundDisabled": false,
+            "buyBonus": false,
+            "maxWin": 10000,
+            "booksFile": {
+                "file": "books_superante.jsonl.zst",
+                "sha256": "6bc1973c675056ba71a92d4e2dc1b7349f2307d3acf0b74c3a58a297e2a63268"
+            },
+            "forceFile": {
+                "file": "force_record_superante.json",
+                "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+        }
+    ]
+}

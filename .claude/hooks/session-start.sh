@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs dependencies for the vendored repos in Claude Code cloud sessions.
+# Installs dependencies for the vendored repos, the math SDK venv and the frontend in Claude Code cloud sessions.
 set -euo pipefail
 
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
@@ -12,7 +12,7 @@ ROOT="$PWD"
 # --- Global tools (only what is missing) ---------------------------------
 
 # Submodules
-if [ ! -f vendor/ts-client/package.json ] || [ ! -f vendor/slot-engine/package.json ]; then
+if [ ! -f vendor/ts-client/package.json ] || [ ! -f vendor/slot-engine/package.json ] || [ ! -f vendor/math-sdk/setup.py ]; then
   git submodule update --init --recursive
 fi
 
@@ -65,6 +65,32 @@ if ! sha256sum --check --status "$hashes" 2>/dev/null; then
   manifests="$(find . -name package.json -not -path '*/node_modules/*' | sort)"
   # shellcheck disable=SC2086
   sha256sum "$ROOT/.claude/hooks/session-start.sh" pnpm-lock.yaml pnpm-workspace.yaml $manifests > "$hashes" || rm -f "$hashes"
+fi
+
+# --- vendor/math-sdk (Stake Engine Math SDK) + WINTERLIGHTS math -------------
+cd "$ROOT/vendor/math-sdk"
+# The game lives in math/winterlights; the SDK expects it under games/.
+if [ ! -e games/winterlights ]; then
+  ln -s ../../../math/winterlights games/winterlights
+fi
+hashes=env/.session-start.sha256
+if ! sha256sum --check --status "$hashes" 2>/dev/null; then
+  rm -f "$hashes"
+  python3 -m venv env
+  # The first requirements line installs the SDK itself from git; install it editable from this checkout instead.
+  grep -v '^-e git+' requirements.txt > env/requirements.local.txt
+  env/bin/pip install -q -r env/requirements.local.txt pytest
+  env/bin/pip install -q -e .
+  sha256sum "$ROOT/.claude/hooks/session-start.sh" requirements.txt > "$hashes" || rm -f "$hashes"
+fi
+
+# --- frontend --------------------------------------------------------------
+cd "$ROOT/frontend"
+hashes=node_modules/.session-start.sha256
+if ! sha256sum --check --status "$hashes" 2>/dev/null; then
+  rm -f "$hashes"
+  PATH="$NODE24/bin:$PATH" npm ci --no-audit --no-fund
+  sha256sum "$ROOT/.claude/hooks/session-start.sh" package.json package-lock.json > "$hashes" || rm -f "$hashes"
 fi
 
 # --- Every session ---------------------------------------------------------

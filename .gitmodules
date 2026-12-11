@@ -5,3 +5,7 @@
 	path = vendor/slot-engine
 	url = https://github.com/slot-engine/slot-engine.git
 	ignore = dirty
+[submodule "vendor/math-sdk"]
+	path = vendor/math-sdk
+	url = https://github.com/StakeEngine/math-sdk.git
+	ignore = dirty
