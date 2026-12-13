@@ -22,7 +22,7 @@ REELS = 5
 LENGTH = 100
 
 # Relative symbol weights on the strips (before stacking).
-BASE = {"H1": 3, "H2": 4, "H3": 5, "H4": 6, "H5": 7, "L1": 10, "L2": 10, "L3": 11, "L4": 11}
+BASE = {"H1": 3, "H2": 4, "H3": 5, "H4": 6, "H5": 7, "L1": 15, "L2": 14, "L3": 15, "L4": 14}
 
 
 def drop(profile, symbols):
