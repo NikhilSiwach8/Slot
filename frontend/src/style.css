@@ -55,7 +55,16 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ice); outli
 .stat.bet { flex: 1; max-width: 360px; }
 .stat.bet label b { font-size: 15px; color: #fff; margin-left: 6px; letter-spacing: 0; }
 .betslider { width: 100%; accent-color: #d7a748; }
-.stat.win { margin-left: auto; text-align: right; }
+.stat.win { text-align: left; }
+/* Left: info/menu and sound with balance and win. Right: bet amount and slider, turbo, SPIN, autoplay. */
+.bar .menu { order: 1; }
+.bar .sound { order: 2; }
+.bar .stat.bal { order: 3; }
+.bar .stat.win { order: 4; }
+.bar .stat.bet { order: 5; margin-left: auto; }
+.bar .turbo { order: 6; }
+.bar .spin { order: 7; }
+.bar .auto { order: 8; }
 .stat.win b { color: var(--gold); }
 .spin { width: 104px; height: 104px; flex: none; margin-top: -40px; border-radius: 50%; border: 4px solid #ffffff; background: radial-gradient(circle at 38% 30%, #ffffff, #9fd7ff 40%, #2d6bb8 80%); color: #0b2148; font-weight: 700; font-size: 17px; letter-spacing: 0.1em; box-shadow: 0 0 26px rgba(159, 230, 255, 0.65), inset 0 -8px 16px rgba(0, 0, 60, 0.35); transition: transform 0.12s ease-out; }
 .spin:active { transform: scale(0.96); }
@@ -119,13 +128,18 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
   }
 
 @media (orientation: portrait), (max-width: 760px) {
-  .bar { flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px max(10px, env(safe-area-inset-bottom)); }
-  .stat.bet { order: 1; flex-basis: 100%; max-width: none; }
-  .menu { order: 2; }
-  .stat.bal { order: 3; }
-  .spin { order: 4; margin: 0 auto; width: 88px; height: 88px; }
-  .stat.win { order: 5; margin-left: 0; }
-  .turbo, .auto, .sound { order: 6; width: 40px; height: 40px; font-size: 18px; }
+  /* Two rows: info, sound, balance and win on top; bet slider, turbo, SPIN and autoplay below, on the right. */
+  .bar { display: grid; grid-template-columns: 38px 38px minmax(0, 1fr) 38px 84px 38px; grid-template-areas: 'menu sound bal win win win' 'bet bet bet turbo spin auto'; align-items: center; gap: 6px 10px; padding: 8px 12px max(10px, env(safe-area-inset-bottom)); }
+  .bar .menu { grid-area: menu; }
+  .bar .sound { grid-area: sound; }
+  .bar .stat.bal { grid-area: bal; }
+  .bar .stat.win { grid-area: win; text-align: right; }
+  .bar .stat.bet { grid-area: bet; margin-left: 0; max-width: none; min-width: 0; }
+  .bar .turbo { grid-area: turbo; }
+  .bar .spin, .bar .spin.art-spin { grid-area: spin; margin: 0; width: 84px; height: 84px; }
+  .bar .betslider { min-width: 0; }
+  .bar .auto { grid-area: auto; }
+  .menu, .turbo, .auto, .sound { width: 38px; height: 38px; font-size: 17px; }
   .stat b { font-size: 15px; }
   .buy { top: 64px; left: 8px; min-width: 0; padding: 6px 10px; border-radius: 14px; border-width: 2px; }
   .buy small { font-size: 9px; letter-spacing: 0.2em; }
@@ -140,16 +154,15 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 }
 /* Short landscape windows (Stake popout S/M, phones held sideways): one compact row so the board stays in view. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .bar { flex-wrap: nowrap; gap: 8px; padding: 4px 10px max(4px, env(safe-area-inset-bottom)); }
-  .bar .menu, .bar .stat.bal, .bar .stat.bet, .bar .stat.win, .bar .spin, .bar .icon { order: 0; }
-  .stat.bet { flex: 1; flex-basis: auto; max-width: 200px; min-width: 70px; }
+  .bar { display: flex; flex-wrap: nowrap; gap: 8px; padding: 4px 10px max(4px, env(safe-area-inset-bottom)); }
+  .bar .stat.bet { flex: 1; flex-basis: auto; max-width: 200px; min-width: 70px; margin-left: auto; }
+  .bar .stat.win { text-align: left; }
   .stat label { font-size: 8px; letter-spacing: 0.12em; }
   .stat b { font-size: 12px; }
   .stat.bet label b { font-size: 11px; }
-  .bar .stat.win { margin-left: auto; }
   .bar .spin { margin: 0; }
   .icon, .turbo, .auto, .sound { width: 28px; height: 28px; font-size: 13px; border-width: 1px; }
-  .spin, .spin.art-spin { width: 50px; height: 50px; margin: 0; font-size: 10px; }
+  .bar .spin, .bar .spin.art-spin { width: 50px; height: 50px; margin: 0; font-size: 10px; }
   .buy { top: 34%; left: 6px; min-width: 0; padding: 4px 8px; border-radius: 10px; border-width: 1px; }
   .buy.art-buy { width: 104px; height: 51px; padding: 0 0 0 42px; }
   .buy small, .buy.art-buy small { font-size: 6px; letter-spacing: 0.15em; }
