@@ -1,3 +1,4 @@
+import '@fontsource-variable/fredoka';
 import './style.css';
 import { DisplayAmount, ParseAmount } from 'stake-engine';
 import { Synth } from './audio/synth';
@@ -5,6 +6,7 @@ import { RoundController } from './game/roundController';
 import type { BetModeName } from './game/types';
 import { RgsBackend, type GameBackend } from './rgs/backend';
 import { DemoBackend, type SampleFile } from './rgs/demoBackend';
+import { loadGameFont } from './render/font';
 import { GameView } from './render/view';
 import { Hud, type FeConfig } from './ui/hud';
 
@@ -61,6 +63,7 @@ async function main() {
   const feConfig = (await fetch('./books/game_config.json')
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null)) as FeConfig | null;
+  await loadGameFont();
   await view.init(document.getElementById('game')!);
 
   setLoading('Connecting…');

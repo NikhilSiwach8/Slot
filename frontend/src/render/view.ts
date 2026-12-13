@@ -3,6 +3,7 @@ import type { Synth } from '../audio/synth';
 import type { Presenter } from '../game/roundController';
 import type { BetModeName, Book, BookEvent, BoardSymbol, Pos } from '../game/types';
 import { applyTumble } from '../game/board';
+import { GAME_FONT } from './font';
 import { loadTextures, type TextureBank } from './textures';
 import { ease, Timeline } from './timeline';
 
@@ -70,11 +71,13 @@ export type ViewCallbacks = {
 };
 
 const textStyle = (size: number, fill = '#ffffff', extra: Partial<TextStyleOptions> = {}): TextStyleOptions => ({
-  fontFamily: 'Georgia, "Times New Roman", serif',
+  fontFamily: GAME_FONT,
   fontSize: size,
-  fontWeight: '900',
+  fontWeight: '700',
   fill,
-  stroke: { color: '#0b1838', width: Math.max(3, size / 9) },
+  // Round joins keep the outline from growing sharp spikes at the letters' corners.
+  stroke: { color: '#0b1838', width: Math.max(3, size / 9), join: 'round' },
+  letterSpacing: size >= 40 ? 1 : 0.5,
   dropShadow: { color: '#000000', alpha: 0.5, blur: 6, distance: 3, angle: Math.PI / 2 },
   align: 'center',
   ...extra,
@@ -657,7 +660,7 @@ export class GameView implements Presenter {
     const v = new Text({ text: value, style: textStyle(96, '#ffe9a8') });
     v.anchor.set(0.5);
     v.position.set(L.w / 2, L.h / 2 + 30);
-    const st = new Text({ text: sub, style: textStyle(28, '#ffffff', { fontWeight: '400', fontStyle: 'italic' }) });
+    const st = new Text({ text: sub, style: textStyle(28, '#ffffff', { fontWeight: '500' }) });
     st.anchor.set(0.5);
     st.position.set(L.w / 2, L.h / 2 + 120);
     root.addChild(dim, plate, t, v, st);

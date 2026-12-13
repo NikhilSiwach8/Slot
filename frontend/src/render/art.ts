@@ -108,7 +108,7 @@ export const SYMBOL_SVG: Record<string, () => string> = {
         fill="url(#w)" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
       <path d="M100 8 L100 144 M8 76 L136 116 M192 76 L64 116" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
       <rect x="40" y="86" width="120" height="36" rx="10" fill="rgba(8,24,60,0.78)" stroke="#bfe9ff" stroke-width="2"/>
-      <text x="100" y="113" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-weight="700" fill="#ffffff" letter-spacing="3">WILD</text>`),
+      <text x="100" y="113" text-anchor="middle" font-family="Fredoka Variable, Arial Rounded MT Bold, sans-serif" font-size="28" font-weight="700" fill="#ffffff" letter-spacing="3">WILD</text>`),
   // Snow Globe scatter
   S: () =>
     wrap(`${glassDefs('s', '#ffffff', '#d8f0ff', '#6fa6d6')}
@@ -120,7 +120,7 @@ export const SYMBOL_SVG: Record<string, () => string> = {
       <circle cx="100" cy="58" r="4" fill="#ffe27a"/>
       ${[[70, 60], [130, 70], [80, 96], [124, 104], [110, 44], [64, 110], [140, 92]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#fff"/>`).join('')}
       <ellipse cx="70" cy="46" rx="22" ry="10" fill="rgba(255,255,255,0.75)" transform="rotate(-30 70 46)"/>
-      <text x="100" y="180" text-anchor="middle" font-family="Georgia, serif" font-size="20" font-weight="700" fill="#ffe9a8" letter-spacing="2">BONUS</text>`),
+      <text x="100" y="180" text-anchor="middle" font-family="Fredoka Variable, Arial Rounded MT Bold, sans-serif" font-size="20" font-weight="700" fill="#ffe9a8" letter-spacing="2">BONUS</text>`),
 };
 
 export const SYMBOL_NAMES: Record<string, string> = {
@@ -197,9 +197,9 @@ export const LOGO_SVG = () =>
     <path d="M108 178 q12 8 24 0" stroke="#9a4a3a" stroke-width="3" fill="none"/>
     <path d="M70 200 q50 30 100 0 l4 28 q-54 26 -108 0 Z" fill="#c0392b"/>
     <path d="M40 238 L200 238 L214 270 L26 270 Z" fill="#7b1f1f" stroke="url(#lb)" stroke-width="4"/>
-    <text x="370" y="126" text-anchor="middle" font-family="Georgia, serif" font-size="70" font-weight="900" fill="url(#lg)" stroke="#16325a" stroke-width="3" letter-spacing="2">SNOW</text>
-    <text x="370" y="196" text-anchor="middle" font-family="Georgia, serif" font-size="70" font-weight="900" fill="url(#lg)" stroke="#16325a" stroke-width="3" letter-spacing="2">GLOBE</text>
-    <text x="370" y="236" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-style="italic" fill="#ffe9a8" letter-spacing="3">The Keeper's Wish</text>`,
+    <text x="370" y="126" text-anchor="middle" font-family="Fredoka Variable, Arial Rounded MT Bold, sans-serif" font-size="70" font-weight="700" fill="url(#lg)" stroke="#16325a" stroke-width="3" letter-spacing="2">SNOW</text>
+    <text x="370" y="196" text-anchor="middle" font-family="Fredoka Variable, Arial Rounded MT Bold, sans-serif" font-size="70" font-weight="700" fill="url(#lg)" stroke="#16325a" stroke-width="3" letter-spacing="2">GLOBE</text>
+    <text x="370" y="236" text-anchor="middle" font-family="Fredoka Variable, Arial Rounded MT Bold, sans-serif" font-size="24" fill="#ffe9a8" letter-spacing="3">The Keeper's Wish</text>`,
     560,
     300,
   );
