@@ -70,7 +70,11 @@ export type ViewCallbacks = {
   fmt(cents: number): string;
   /** Plays the free spins intro clip for this award; resolves false if there is none to play. */
   featureIntro?(spins: number): Promise<boolean>;
+  /** After every layout: whether it is the portrait layout, and where the logo is on screen (CSS px). */
+  onLayout?(info: LayoutInfo): void;
 };
+
+export type LayoutInfo = { portrait: boolean; logo: { x: number; y: number; w: number; h: number } };
 
 const textStyle = (size: number, fill = '#ffffff', extra: Partial<TextStyleOptions> = {}): TextStyleOptions => ({
   fontFamily: GAME_FONT,
@@ -203,6 +207,8 @@ export class GameView implements Presenter {
     this.drawFrame();
     if (prev.cw !== this.geo.cw || prev.ch !== this.geo.ch || !this.cells.length) this.buildCells();
     this.renderColumns();
+    const b = this.logo.getBounds();
+    this.cb.onLayout?.({ portrait: L === LAYOUTS.portrait, logo: { x: b.x, y: b.y, w: b.width, h: b.height } });
   }
 
   /** Where the grid sits: inside the painted frame's opening when there is one, else the fixed layout. */

@@ -1,5 +1,6 @@
 import { SYMBOL_NAMES, SYMBOL_SVG } from '../render/art';
 import { artUrl } from '../render/textures';
+import type { LayoutInfo } from '../render/view';
 import { DISCLAIMER, T } from './text';
 
 export type FeConfig = {
@@ -33,12 +34,13 @@ export class Hud {
   root: HTMLElement;
   private autoLeft = 0;
   private levels: string[] = [];
+  private layout: LayoutInfo | null = null;
 
   constructor(host: HTMLElement, private h: HudHandlers, flags: Record<string, unknown>) {
     this.root = document.createElement('div');
     this.root.className = 'hud';
     this.root.innerHTML = `
-      <div class="demo" hidden>DEMO · free play · outcomes come from the published game math</div>
+      <div class="demo" hidden>DEMO · free play</div>
       <div class="toast" role="alert" hidden><span></span><button class="retry" hidden>Retry</button></div>
       <button class="buy" title="${T.buyTitle}"><small>${T.buySmall}</small><b>FREE SPINS</b><span class="buycost">—</span></button>
       <div class="fsinfo" hidden></div>
@@ -146,6 +148,27 @@ export class Hud {
     this.root.classList.toggle('replay', on);
   }
 
+  /**
+   * Portrait phones: fit the Buy Free Spins button into the space left of the logo, centred on
+   * the logo's height and scaled down if the gap is small, so it never covers the logo or the orb.
+   */
+  placeBuy(info: LayoutInfo | null = this.layout) {
+    this.layout = info;
+    const el = $(this.root, '.buy');
+    if (!info?.portrait) {
+      el.style.removeProperty('--buy-top');
+      el.style.removeProperty('--buy-scale');
+      return;
+    }
+    const margin = 8;
+    const w = el.offsetWidth || 144;
+    const h = el.offsetHeight || 71;
+    const k = Math.max(0.55, Math.min(1, (info.logo.x - margin * 2) / w, (info.logo.h * 0.9) / h));
+    const top = Math.max(4, info.logo.y + (info.logo.h - h * k) / 2);
+    el.style.setProperty('--buy-top', `${Math.round(top)}px`);
+    el.style.setProperty('--buy-scale', k.toFixed(3));
+  }
+
   setDemo(on: boolean) {
     $(this.root, '.demo').hidden = !on;
   }
@@ -217,6 +240,7 @@ export class Hud {
       const el = $(this.root, sel);
       el.style.backgroundImage = `url("${probe.src}")`;
       el.classList.add(cls);
+      this.placeBuy(); // the painted button has a different size
     };
     probe.src = artUrl(name);
   }

@@ -8,7 +8,7 @@ import { RgsBackend, type GameBackend } from './rgs/backend';
 import { fetchReplay, replayParams, type ReplayParams } from './rgs/replay';
 import { DemoBackend, type SampleFile } from './rgs/demoBackend';
 import { loadGameFont } from './render/font';
-import { GameView } from './render/view';
+import { GameView, type LayoutInfo } from './render/view';
 import { artUrl } from './render/textures';
 import { cinematicUrl, playCinematic, preloadCinematic, skipCinematic } from './ui/cinematic';
 import { Hud, type FeConfig } from './ui/hud';
@@ -71,6 +71,7 @@ async function main() {
   let roundBet = 0;
   let autoplay = false;
   let hud: Hud | null = null;
+  let lastLayout: LayoutInfo | null = null;
 
   const money = (amount: number) => {
     const bal = { amount: Math.round(amount), currency } as Parameters<typeof DisplayAmount>[0];
@@ -85,6 +86,10 @@ async function main() {
     onWin: (c) => hud?.setWin(c > 0 ? fmtCents(c) : '—'),
     onFreeSpins: (i) => hud?.setFreeSpins(i),
     fmt: fmtCents,
+    onLayout: (info) => {
+      lastLayout = info;
+      hud?.placeBuy(info);
+    },
     featureIntro: async (spins) => {
       if (!BONUS_INTROS.has(spins)) return false;
       synth.duck(true);
@@ -200,6 +205,7 @@ async function main() {
     auth.flags,
   );
   hud.renderRules(feConfig, (x) => `${x}x`);
+  hud.placeBuy(lastLayout);
   hud.setDemo(backend.kind === 'demo');
   hud.setBalance(money(auth.balance.amount));
   hud.setBetLevels(betLevels.map((l) => money(l)), betIdx);
