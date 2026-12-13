@@ -178,6 +178,13 @@ export class GameView implements Presenter {
       const s = Math.min(W / L.w, (H - bar) / contentH, H / L.h);
       this.world.scale.set(s);
       this.world.position.set((W - L.w * s) / 2, Math.max(0, (H - bar - contentH * s) / 2));
+    } else if (H <= 500) {
+      // Short landscape (Stake popout S/M): keep the whole board above the compact bottom bar.
+      // The bottom 60 design px of the world are table-top decoration and may sit under the bar.
+      const bar = document.querySelector('.hud .bar')?.getBoundingClientRect().height ?? 60;
+      const s = Math.min(W / L.w, (H - bar) / (L.h - 60));
+      this.world.scale.set(s);
+      this.world.position.set((W - L.w * s) / 2, Math.max(0, (H - bar - (L.h - 60) * s) / 2));
     } else {
       const s = Math.min(W / L.w, H / L.h);
       this.world.scale.set(s);

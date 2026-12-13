@@ -25,6 +25,8 @@ A Christmas slot set inside a snow globe:
 | `frontend/` | Vite + TypeScript + PixiJS game client. Uses the RGS via `vendor/ts-client`, or a demo mode on published books. |
 | `docs/GDD.md` | Game design document. |
 | `docs/ART_PROMPTS.md` | Copy-paste prompts for the final artwork. |
+| `docs/PUBLISH.md` | Stake Engine upload steps, approval checklist, replay event IDs and tile layers (`docs/publish/`). |
+| `video/` | HyperFrames sources for the game intro and free spins intro clips, plus their sound (`video/sound`). |
 
 From `vendor/math-sdk`, simulate 1M books per mode, calibrate, write the publish files and verify them:
 

@@ -105,6 +105,15 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 .cinematic video { width: 100%; height: 100%; object-fit: contain; }
 .cinematic-skip { position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); padding: 8px 18px; border-radius: 999px; background: rgba(6, 16, 38, 0.6); border: 1px solid rgba(220, 238, 255, 0.5); font-weight: 600; letter-spacing: 0.08em; }
 @keyframes cine-in { from { opacity: 0; } }
+/* Replay mode: betting controls and balance are hidden; a card offers PLAY / PLAY AGAIN. */
+.hud.replay .spin, .hud.replay .stat.bal, .hud.replay .stat.bet, .hud.replay .buy, .hud.replay .auto, .hud.replay .turbo { display: none; }
+.replaycard { pointer-events: auto; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; min-width: min(86vw, 320px); padding: 18px 26px 22px; border-radius: 18px; background: rgba(8, 22, 56, 0.94); border: 2px solid var(--frost); text-align: center; }
+.replaycard[hidden] { display: none; }
+.replaycard h3 { letter-spacing: 0.2em; margin-bottom: 10px; }
+.replaycard dl { display: grid; grid-template-columns: auto auto; gap: 4px 16px; text-align: left; margin-bottom: 16px; }
+.replaycard dt { color: var(--frost); }
+.replaycard dd { font-weight: 700; text-align: right; }
+.replaycard button { padding: 12px 40px; border-radius: 999px; font-size: 20px; }
 @media (orientation: portrait) {
   .cinematic video { height: auto; box-shadow: 0 0 60px rgba(0, 0, 0, 0.6); }
   }
@@ -129,6 +138,31 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
   .buy.art-buy b { font-size: 12px; }
   .buy.art-buy .buycost { font-size: 10px; }
 }
+/* Short landscape windows (Stake popout S/M, phones held sideways): one compact row so the board stays in view. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .bar { flex-wrap: nowrap; gap: 8px; padding: 4px 10px max(4px, env(safe-area-inset-bottom)); }
+  .bar .menu, .bar .stat.bal, .bar .stat.bet, .bar .stat.win, .bar .spin, .bar .icon { order: 0; }
+  .stat.bet { flex: 1; flex-basis: auto; max-width: 200px; min-width: 70px; }
+  .stat label { font-size: 8px; letter-spacing: 0.12em; }
+  .stat b { font-size: 12px; }
+  .stat.bet label b { font-size: 11px; }
+  .bar .stat.win { margin-left: auto; }
+  .bar .spin { margin: 0; }
+  .icon, .turbo, .auto, .sound { width: 28px; height: 28px; font-size: 13px; border-width: 1px; }
+  .spin, .spin.art-spin { width: 50px; height: 50px; margin: 0; font-size: 10px; }
+  .buy { top: 34%; left: 6px; min-width: 0; padding: 4px 8px; border-radius: 10px; border-width: 1px; }
+  .buy.art-buy { width: 104px; height: 51px; padding: 0 0 0 42px; }
+  .buy small, .buy.art-buy small { font-size: 6px; letter-spacing: 0.15em; }
+  .buy b, .buy.art-buy b { font-size: 9px; }
+  .buy .buycost, .buy.art-buy .buycost { font-size: 8px; }
+  .demo { font-size: 8px; top: 4px; right: 6px; padding: 2px 6px; max-width: 40vw; }
+  .toast { top: 6px; font-size: 12px; padding: 6px 10px; }
+  .replaycard { padding: 10px 16px 12px; font-size: 12px; }
+  .replaycard h3 { margin-bottom: 4px; font-size: 13px; }
+  .replaycard dl { margin-bottom: 8px; }
+  .replaycard button { padding: 6px 24px; font-size: 14px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .spin.spinning, #loading .globe { animation: none; }
 }

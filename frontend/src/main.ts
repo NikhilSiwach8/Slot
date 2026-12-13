@@ -5,12 +5,15 @@ import { Synth } from './audio/synth';
 import { RoundController } from './game/roundController';
 import type { BetModeName } from './game/types';
 import { RgsBackend, type GameBackend } from './rgs/backend';
+import { fetchReplay, replayParams, type ReplayParams } from './rgs/replay';
 import { DemoBackend, type SampleFile } from './rgs/demoBackend';
 import { loadGameFont } from './render/font';
 import { GameView } from './render/view';
 import { artUrl } from './render/textures';
 import { cinematicUrl, playCinematic, preloadCinematic, skipCinematic } from './ui/cinematic';
 import { Hud, type FeConfig } from './ui/hud';
+import { ReplayPanel } from './ui/replayPanel';
+import { isSocial, playerMessage } from './ui/text';
 
 /** Free spins awards that have their own intro clip (3, 4 and 5 scatters). */
 const BONUS_INTROS = new Set([10, 12, 15]);
@@ -62,7 +65,7 @@ function setLoading(text: string | null) {
 async function main() {
   const synth = new Synth();
   const backend = pickBackend();
-  let currency = 'USD';
+  let currency = isSocial() ? 'XSC' : 'USD';
   let betLevels: number[] = [];
   let betIdx = 0;
   let roundBet = 0;
@@ -99,6 +102,13 @@ async function main() {
   await loadGameFont();
   await view.init(document.getElementById('game')!);
 
+  const replay = replayParams();
+  if (replay) {
+    currency = replay.currency;
+    roundBet = replay.amount;
+    return runReplay(replay, { synth, view, money, feConfig, setHud: (h) => (hud = h) });
+  }
+
   setLoading('Connecting…');
   const authing = controller.authenticateOnly();
   authing.catch(() => undefined);
@@ -119,7 +129,7 @@ async function main() {
     setLoading('Connecting…');
     auth = await authing;
   } catch (e) {
-    setLoading(`Could not connect: ${e instanceof Error ? e.message : String(e)}`);
+    setLoading(`Could not connect. ${playerMessage(e instanceof Error ? e.message : String(e))}`);
     return;
   }
   setLoading(null);
@@ -199,7 +209,10 @@ async function main() {
     currency = b.currency;
     hud!.setBalance(money(b.amount));
   });
-  controller.on('error', (m) => hud!.toast(m, controller.state === 'settle-failed'));
+  // RGS errors are shown as short player messages, never raw codes or server details.
+  controller.on('error', (m) =>
+    hud!.toast(/^Could not complete the round/.test(m) ? m : playerMessage(m), controller.state === 'settle-failed'),
+  );
   controller.on('state', (s) => {
     hud!.setBusy(s !== 'idle');
     if (s === 'settle-failed') hud!.toast('Could not complete the round. Your win is safe.', true);
@@ -210,10 +223,90 @@ async function main() {
 
   if (auth.activeRound) {
     roundBet = auth.activeRound.amount || roundBet;
+    // A reload mid-round keeps the player's bet (not the default level).
+    const i = betLevels.indexOf(roundBet);
+    if (i >= 0) {
+      betIdx = i;
+      refreshBet();
+    }
     hud.toast('Resuming your unfinished round…');
   }
   await controller.resumeIfNeeded();
   if (auth.activeRound) hud.toast(null);
+}
+
+type ReplayDeps = {
+  synth: Synth;
+  view: GameView;
+  money: (amount: number) => string;
+  feConfig: FeConfig | null;
+  setHud: (h: Hud) => void;
+};
+
+/** Replay mode: fetch one finished round and play it back. No session, no wallet calls. */
+async function runReplay(p: ReplayParams, d: ReplayDeps) {
+  setLoading('Loading replay…');
+  let round;
+  try {
+    round = await fetchReplay(p);
+  } catch (e) {
+    setLoading(e instanceof Error ? e.message : 'The replay could not be loaded.');
+    return;
+  }
+  setLoading(null);
+  const noop = () => undefined;
+  let playing = false;
+  const hud = new Hud(
+    document.getElementById('hud')!,
+    {
+      spin: noop,
+      buy: noop,
+      bet: noop,
+      turbo: noop,
+      autoplay: noop,
+      stopAutoplay: noop,
+      retrySettle: noop,
+      skip: () => {
+        skipCinematic();
+        d.view.skip();
+      },
+      sound: (on) => {
+        d.synth.unlock();
+        d.synth.setMuted(!on);
+      },
+      music: (on) => {
+        d.synth.unlock();
+        d.synth.setMusic(on);
+      },
+    },
+    { disabledSpacebar: true, disabledBuyFeature: true, disabledAutoplay: true, disabledTurbo: true },
+  );
+  d.setHud(hud);
+  hud.setReplay(true);
+  hud.renderRules(d.feConfig, (x) => `${x}x`);
+  const bet = p.amount;
+  const panel = new ReplayPanel(
+    document.getElementById('hud')!,
+    {
+      bet: d.money(bet),
+      costMultiplier: round.costMultiplier,
+      realCost: d.money(bet * round.costMultiplier),
+      result: `${round.payoutMultiplier.toLocaleString('en-US')}x · ${d.money(bet * round.payoutMultiplier)}`,
+    },
+    () => {
+      if (playing) return;
+      playing = true;
+      d.synth.unlock();
+      hud.setWin('—');
+      void d.view
+        .present(round.book, { startAt: 0, recovering: false, milestone: () => undefined })
+        .catch(() => undefined)
+        .then(() => {
+          playing = false;
+          panel.render(true);
+        });
+    },
+  );
 }
 
 void main();

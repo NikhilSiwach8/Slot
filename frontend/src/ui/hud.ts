@@ -1,5 +1,6 @@
 import { SYMBOL_NAMES, SYMBOL_SVG } from '../render/art';
 import { artUrl } from '../render/textures';
+import { DISCLAIMER, T } from './text';
 
 export type FeConfig = {
   rtp: number;
@@ -37,12 +38,12 @@ export class Hud {
     this.root = document.createElement('div');
     this.root.className = 'hud';
     this.root.innerHTML = `
-      <div class="demo" hidden>DEMO · fun money · outcomes are published Stake Engine books</div>
+      <div class="demo" hidden>DEMO · free play · outcomes come from the published game math</div>
       <div class="toast" role="alert" hidden><span></span><button class="retry" hidden>Retry</button></div>
-      <button class="buy" title="Buy the free-spin feature"><small>BUY</small><b>FREE SPINS</b><span class="buycost">—</span></button>
+      <button class="buy" title="${T.buyTitle}"><small>${T.buySmall}</small><b>FREE SPINS</b><span class="buycost">—</span></button>
       <div class="fsinfo" hidden></div>
-      <dialog class="buyconfirm"><h3>Buy Free Spins?</h3><p>Starts the feature straight away with 3, 4 or 5 Snow Globes.</p>
-        <p class="cost"></p><form method="dialog"><button value="no">Cancel</button><button value="yes" class="gold">Buy</button></form></dialog>
+      <dialog class="buyconfirm"><h3>${T.buyConfirmTitle}</h3><p>${T.buyConfirmBody}</p>
+        <p class="cost"></p><form method="dialog"><button value="no">Cancel</button><button value="yes" class="gold">${T.buyConfirmYes}</button></form></dialog>
       <div class="autopop" hidden role="dialog" aria-label="Autoplay">
         <h4>NUMBER OF ROUNDS</h4>
         <div class="rounds">${AUTOPLAY_ROUNDS.map((n) => `<button data-n="${n}">${n === Infinity ? '∞' : n}</button>`).join('')}</div>
@@ -51,11 +52,11 @@ export class Hud {
       <div class="bar">
         <button class="menu icon" title="Menu and rules" aria-label="Menu and rules">≡</button>
         <div class="stat bal"><label>BALANCE</label><b class="balance">—</b></div>
-        <div class="stat bet"><label>BET <b class="betval">—</b></label>
-          <input class="betslider" type="range" min="0" max="0" step="1" value="0" aria-label="Bet" />
+        <div class="stat bet"><label>${T.bet} <b class="betval">—</b></label>
+          <input class="betslider" type="range" min="0" max="0" step="1" value="0" aria-label="${T.betAria}" />
         </div>
         <div class="stat win"><label>WIN</label><b class="winval">—</b></div>
-        <button class="spin" aria-label="Spin"><span>SPIN</span></button>
+        <button class="spin" aria-label="${T.spinAria}"><span>SPIN</span></button>
         <button class="turbo icon" aria-pressed="false" title="Turbo" aria-label="Turbo">»</button>
         <button class="auto icon" title="Autoplay" aria-label="Autoplay">↻</button>
         <button class="sound icon" aria-pressed="true" title="Sound" aria-label="Sound">♪</button>
@@ -140,6 +141,11 @@ export class Hud {
       });
   }
 
+  /** Replay mode: no betting controls and no balance, only sound, rules and the replay panel. */
+  setReplay(on: boolean) {
+    this.root.classList.toggle('replay', on);
+  }
+
   setDemo(on: boolean) {
     $(this.root, '.demo').hidden = !on;
   }
@@ -163,7 +169,7 @@ export class Hud {
 
   setBuyCost(text: string) {
     $(this.root, '.buycost').textContent = text;
-    $(this.root, '.buyconfirm .cost').textContent = `Cost: ${text}`;
+    $(this.root, '.buyconfirm .cost').textContent = T.buyConfirmCost(text);
   }
 
   setWin(text: string) {
@@ -236,13 +242,14 @@ export class Hud {
       })
       .join('');
     const rtp = (m: string) => (cfg?.betModes[m] ? (cfg.betModes[m].rtp * 100).toFixed(2) + '%' : '—');
+    const maxWin = (m: string) => (cfg?.betModes[m] ? `${cfg.betModes[m].max_win.toLocaleString('en-US')}x` : '10,000x');
     $(this.root, '.rules-body').innerHTML = `
       <h2>SNOWGLOBE: The Keeper's Wish</h2>
-      <p>5 reels × 5 rows · 3,125 ways. Wins pay left to right from reel 1 on adjacent reels; pays shown are for one way and are
-      multiplied by the number of ways. Maximum win <b>10,000x</b> the bet; the round ends as soon as it is reached.</p>
+      <p>5 reels × 5 rows · 3,125 ways. ${T.waysLine} ${T.maxWinLine}</p>
+      <h3>${T.paytable}</h3>
       <table class="pay"><thead><tr><th></th><th>Symbol</th><th>5</th><th>4</th><th>3</th></tr></thead><tbody>${rows}</tbody></table>
       <h3>Glass Wild</h3>
-      <p>${img('W')} lands on reels 2–5 and substitutes for every paying symbol.</p>
+      <p>${img('W')} lands on reels 2–5 and ${T.wildLine}</p>
       <h3>Tumbles and the Snowfall multiplier</h3>
       <p>After every win the winning symbols melt away and new symbols snow down into the gaps, which can win again.
       Each tumble moves the <b>Snowfall</b> orb one step up, and every following win is multiplied by it:
@@ -252,11 +259,19 @@ export class Hud {
       During free spins the Snowfall orb <b>never resets</b> and keeps climbing:
       1x, 2x, 3x, 5x, 8x, 10x, 15x, 20x, 25x, 30x, 40x, 50x, 75x, 100x.
       3 or more Snow Globes during free spins add 5 more spins (up to 50 in total).</p>
-      <h3>Buy Free Spins</h3>
-      <p>Costs 100x the bet and starts the feature straight away with 3, 4 or 5 Snow Globes. RTP ${rtp('bonus')}.</p>
-      <p>Base game RTP ${rtp('base')}.</p>
-      <p class="fine">Every outcome is decided by the Stake Engine server before any animation starts; the board only displays it.
-      Malfunction voids all pays and plays. If the connection drops, the round resumes where it stopped and is settled once.</p>`;
+      <h3>${T.buyRulesTitle}</h3>
+      <p>${T.buyRules(rtp('bonus'), maxWin('bonus'))}</p>
+      <p>${T.baseRules(rtp('base'), maxWin('base'))}</p>
+      <h3>Controls</h3>
+      <ul class="guide">
+        <li><b>SPIN</b> starts a round (space bar too). Tap the board or press SPIN again to speed up the animation.</li>
+        <li><b>${T.bet}</b> slider sets the amount for each round.</li>
+        <li><b>FREE SPINS</b> (left) starts the feature straight away, after a confirmation.</li>
+        <li><b>»</b> Turbo plays rounds faster. <b>↻</b> Autoplay asks for the number of rounds, then starts.</li>
+        <li><b>♪</b> turns all sound on or off; the Music switch below turns only the music off.</li>
+        <li><b>≡</b> opens these rules and settings.</li>
+      </ul>
+      <p class="fine">${DISCLAIMER}</p>`;
     for (const im of this.root.querySelectorAll<HTMLImageElement>('.rules-body img[data-fallback]')) {
       im.onerror = () => {
         im.onerror = null;
