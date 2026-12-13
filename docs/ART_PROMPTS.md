@@ -3,7 +3,8 @@
 Each prompt below is complete on its own; copy one code block at a time into your image generator.
 
 **How to use**
-- Generate each asset separately and save it under the file name shown above its prompt, in `frontend/public/art/`. The game's placeholder art (`frontend/src/render/art.ts`) uses the same names.
+- Generate each asset separately and save it under the file name shown above its prompt, in `frontend/public/art/`.
+- The game currently draws placeholder art in code (`frontend/src/render/art.ts`). It does not load these files yet: once they exist, the frontend needs a loader that swaps them in.
 - **Transparent assets:** if your tool cannot export transparency, the prompt asks for a flat light-grey background; remove it with any background remover.
 - **Text:** for assets with lettering (logo, banners), Ideogram renders text best. With other tools, generate the artwork, then add the lettering in an editor if the letters come out wrong.
 - **Consistency:** generate Wren's character sheet first (prompt 3.1). Use it as the character/style reference for every other prompt that shows her.
