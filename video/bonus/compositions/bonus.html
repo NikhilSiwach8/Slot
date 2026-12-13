@@ -1,0 +1,253 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Fredoka";
+      src: url("assets/fonts/fredoka.woff2") format("woff2");
+      font-weight: 300 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #08122c;
+      font-family: "Fredoka", sans-serif;
+    }
+    #bonus-bg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+    }
+    #bonus-shade {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 58% 60% at 50% 45%, rgba(8, 18, 44, 0.1) 0%, rgba(8, 18, 44, 0.5) 70%, rgba(4, 10, 26, 0.85) 100%);
+    }
+    .bonus-flake {
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
+    }
+    .bonus-flake.white {
+      background: radial-gradient(circle, #ffffff 0%, rgba(255, 255, 255, 0.7) 45%, rgba(255, 255, 255, 0) 72%);
+    }
+    .bonus-flake.gold {
+      background: radial-gradient(circle, #fffbe8 0%, #ffd77a 45%, rgba(255, 200, 90, 0) 75%);
+    }
+    #bonus-glow {
+      position: absolute;
+      left: 660px;
+      top: 220px;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 248, 220, 0.95) 0%, rgba(255, 210, 120, 0.6) 30%, rgba(255, 190, 80, 0) 70%);
+    }
+    #bonus-scatter {
+      position: absolute;
+      left: 795px;
+      top: 315px;
+      width: 330px;
+      height: 410px;
+      transform-origin: 50% 90%;
+    }
+    #bonus-scatter img,
+    #bonus-banner img,
+    #bonus-orb img,
+    #bonus-wren img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    #bonus-banner {
+      position: absolute;
+      left: 510px;
+      top: 96px;
+      width: 900px;
+      height: 435px;
+    }
+    #bonus-count {
+      position: absolute;
+      left: 810px;
+      top: 318px;
+      width: 300px;
+      height: 130px;
+      line-height: 130px;
+      text-align: center;
+      font-size: 132px;
+      font-weight: 700;
+      color: #ffe08a;
+      text-shadow: 0 6px 0 #8a4d0c, 0 0 30px rgba(255, 200, 90, 0.6);
+    }
+    #bonus-wren {
+      position: absolute;
+      left: 1470px;
+      top: 330px;
+      width: 452px;
+      height: 750px;
+      transform-origin: 50% 100%;
+    }
+    #bonus-orb {
+      position: absolute;
+      left: 840px;
+      top: 572px;
+      width: 240px;
+      height: 240px;
+    }
+    #bonus-orb-num {
+      position: absolute;
+      left: 0;
+      top: 70px;
+      width: 240px;
+      height: 76px;
+    }
+    .bonus-num {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 240px;
+      text-align: center;
+      font-size: 72px;
+      line-height: 76px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 4px 0 #1b3f8a, 0 0 18px rgba(140, 200, 255, 0.8);
+      opacity: 0;
+    }
+    #bonus-label {
+      position: absolute;
+      left: 0;
+      top: 842px;
+      width: 1920px;
+      text-align: center;
+      font-size: 42px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #f4f7ff;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
+    }
+    #bonus-label b {
+      color: #ffd66b;
+      font-weight: 700;
+    }
+    #bonus-flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="bonus" data-width="1920" data-height="1080">
+    <div id="bonus-scene" class="clip" data-start="0" data-duration="5.5" data-track-index="0" data-layout-allow-overflow data-layout-allow-overlap>
+      <img id="bonus-bg" src="assets/bg_free.webp" alt="" />
+      <div id="bonus-shade"></div>
+      <div id="bonus-snow" data-layout-ignore></div>
+      <div id="bonus-glow" data-layout-ignore></div>
+      <div id="bonus-scatter"><img src="assets/S.webp" alt="" /></div>
+      <div id="bonus-banner"><img src="assets/banner_freespins.webp" alt="Free spins" /></div>
+      <div id="bonus-count" data-var-text="spins">10</div>
+      <div id="bonus-wren"><img src="assets/hero_win.webp" alt="" /></div>
+      <div id="bonus-orb">
+        <img src="assets/orb.webp" alt="" />
+        <div id="bonus-orb-num">
+          <div class="bonus-num" id="bonus-num-0">1x</div>
+          <div class="bonus-num" id="bonus-num-1">2x</div>
+          <div class="bonus-num" id="bonus-num-2">3x</div>
+          <div class="bonus-num" id="bonus-num-3">5x</div>
+          <div class="bonus-num" id="bonus-num-4">10x</div>
+          <div class="bonus-num" id="bonus-num-5">25x</div>
+          <div class="bonus-num" id="bonus-num-6">50x</div>
+          <div class="bonus-num" id="bonus-num-7">100x</div>
+        </div>
+      </div>
+      <div id="bonus-label">SNOWFALL MULTIPLIER UP TO <b>100x</b> · NEVER RESETS</div>
+    </div>
+    <div id="bonus-flash" class="clip" data-start="1.45" data-duration="0.6" data-track-index="1" data-layout-ignore></div>
+  </div>
+  <script>
+    (() => {
+      const rng = (seed) => () => {
+        seed |= 0;
+        seed = (seed + 0x6d2b79f5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      const R = rng(1225);
+      const tl = gsap.timeline({ paused: true });
+      const SCENE = 5.5;
+
+      // --- Sparkle snow, white and gold, falling the whole time.
+      const snow = document.getElementById("bonus-snow");
+      for (let i = 0; i < 90; i++) {
+        const f = document.createElement("div");
+        f.className = `bonus-flake ${R() < 0.3 ? "gold" : "white"}`;
+        f.id = `bonus-flake-${i}`;
+        const size = 4 + R() * 12;
+        f.style.width = f.style.height = `${size}px`;
+        f.style.opacity = (0.35 + R() * 0.6).toFixed(2);
+        snow.appendChild(f);
+        const x = R() * 2000 - 40;
+        const y0 = -60 - R() * 1100;
+        const speed = 90 + size * 14;
+        tl.set(f, { x, y: y0 }, 0);
+        tl.to(f, { y: y0 + speed * SCENE, duration: SCENE, ease: "none" }, 0);
+        tl.to(f, { x: x + 20 + R() * 40, duration: SCENE / 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+      }
+      tl.fromTo("#bonus-bg", { scale: 1.08 }, { scale: 1, duration: SCENE, ease: "power2.out" }, 0);
+
+      // --- The scatter globe flies in, lands, and shakes harder and harder.
+      tl.set("#bonus-banner, #bonus-count, #bonus-wren, #bonus-orb, #bonus-label", { opacity: 0 }, 0);
+      tl.set("#bonus-glow", { opacity: 0, scale: 0.4 }, 0);
+      tl.fromTo("#bonus-scatter", { y: 760, rotation: -25, scale: 0.7 }, { y: 0, rotation: 0, scale: 1, duration: 0.5, ease: "expo.out" }, 0.1);
+      tl.to("#bonus-scatter", { scaleY: 0.9, scaleX: 1.08, duration: 0.08, ease: "power2.out" }, 0.55);
+      tl.to("#bonus-scatter", { scaleY: 1, scaleX: 1, duration: 0.2, ease: "back.out(3)" }, 0.63);
+      const shakes = [6, -7, 8, -9, 10, -11, 12, -12];
+      shakes.forEach((r, i) => {
+        tl.to("#bonus-scatter", { rotation: r, x: r * 1.4, duration: 0.07, ease: "sine.inOut" }, 0.86 + i * 0.07);
+      });
+      tl.to("#bonus-scatter", { scale: 1.22, duration: 0.56, ease: "power2.in" }, 0.86);
+      tl.to("#bonus-glow", { opacity: 1, scale: 1.3, duration: 0.6, ease: "power2.in" }, 0.85);
+
+      // --- It bursts: a white flash covers the swap.
+      tl.fromTo("#bonus-flash", { opacity: 0 }, { opacity: 1, duration: 0.07, ease: "power2.in" }, 1.45);
+      tl.set("#bonus-scatter, #bonus-glow", { opacity: 0 }, 1.52);
+      tl.to("#bonus-flash", { opacity: 0, duration: 0.5, ease: "power2.out" }, 1.53);
+
+      // --- The banner lands, then the count stamps into its plaque.
+      tl.fromTo("#bonus-banner", { opacity: 0, scale: 0.55, y: -40 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: "back.out(1.7)" }, 1.52);
+      tl.fromTo(
+        "#bonus-count",
+        { opacity: 0, scale: 2.4, filter: "blur(10px)" },
+        { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.42, ease: "expo.out" },
+        2.0,
+      );
+      tl.to("#bonus-banner", { y: 6, duration: 0.08, ease: "power2.out" }, 2.13);
+      tl.to("#bonus-banner", { y: 0, duration: 0.3, ease: "back.out(3)" }, 2.21);
+
+      // --- Wren pops up at the side, cheering, and settles.
+      tl.fromTo("#bonus-wren", { opacity: 1, y: 760 }, { y: 0, duration: 0.55, ease: "power4.out" }, 2.2);
+      tl.to("#bonus-wren", { scaleY: 0.95, scaleX: 1.03, duration: 0.1, ease: "power2.out" }, 2.68);
+      tl.to("#bonus-wren", { scaleY: 1, scaleX: 1, duration: 0.4, ease: "elastic.out(1, 0.5)" }, 2.78);
+
+      // --- The Snowfall orb arrives and its multiplier climbs to 100x.
+      tl.fromTo("#bonus-orb", { opacity: 0, scale: 0.2, rotation: -40 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.5, ease: "back.out(2)" }, 2.45);
+      const steps = [2.7, 2.86, 2.98, 3.08, 3.17, 3.25, 3.32, 3.4];
+      steps.forEach((t, i) => {
+        if (i > 0) tl.set(`#bonus-num-${i - 1}`, { opacity: 0 }, t);
+        tl.set(`#bonus-num-${i}`, { opacity: 1 }, t);
+      });
+      tl.fromTo("#bonus-num-7", { scale: 1.6 }, { scale: 1, duration: 0.45, ease: "back.out(3)" }, 3.4);
+      tl.to("#bonus-orb", { scale: 1.08, duration: 0.1, ease: "power2.out" }, 3.4);
+      tl.to("#bonus-orb", { scale: 1, duration: 0.35, ease: "back.out(2.5)" }, 3.5);
+
+      // --- The promise, then hold.
+      tl.fromTo("#bonus-label", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 3.35);
+
+      window.__timelines["bonus"] = tl;
+    })();
+  </script>
+</template>

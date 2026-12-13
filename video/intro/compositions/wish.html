@@ -1,0 +1,225 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Fredoka";
+      src: url("assets/fonts/fredoka.woff2") format("woff2");
+      font-weight: 300 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #061026;
+    }
+    #wish-cam {
+      position: absolute;
+      inset: 0;
+      transform-origin: 62% 40%;
+    }
+    #wish-bg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+    }
+    .wish-flake {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, rgba(255, 255, 255, 0.7) 45%, rgba(255, 255, 255, 0) 72%);
+    }
+    /* Clockwork robin: the art faces left, so the wrapper flips it to face the way it hops. */
+    #wish-robin {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 190px;
+      height: 190px;
+    }
+    #wish-robin-body {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 100%;
+    }
+    #wish-robin-body img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform: scaleX(-1);
+    }
+    #wish-wren {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 600px;
+      height: 860px;
+    }
+    #wish-wren-body {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 100%;
+    }
+    #wish-wren-body img {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      height: 860px;
+      transform: translateX(-50%);
+    }
+    #wish-glow {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 420px;
+      height: 420px;
+      margin: -210px 0 0 -210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 246, 214, 1) 0%, rgba(255, 214, 120, 0.75) 28%, rgba(255, 190, 80, 0.25) 55%, rgba(255, 190, 80, 0) 72%);
+      mix-blend-mode: screen;
+    }
+    .wish-spark {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 16px;
+      height: 16px;
+      margin: -8px 0 0 -8px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffbe8 0%, #ffd77a 45%, rgba(255, 200, 90, 0) 75%);
+    }
+    #wish-flood {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 200px;
+      height: 200px;
+      margin: -100px 0 0 -100px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff6e0 0%, #fff6e0 38%, rgba(255, 233, 170, 0.85) 55%, rgba(255, 214, 120, 0) 72%);
+    }
+  </style>
+  <div id="root" data-composition-id="wish" data-width="1920" data-height="1080">
+    <div id="wish-cam" class="clip" data-start="0" data-duration="5.4" data-track-index="0" data-layout-allow-overflow>
+      <img id="wish-bg" src="assets/bg_base.webp" alt="" />
+      <div id="wish-snow" data-layout-ignore></div>
+      <div id="wish-robin" data-layout-ignore>
+        <div id="wish-robin-body"><img src="assets/H1.webp" alt="" /></div>
+      </div>
+      <div id="wish-wren" data-layout-ignore>
+        <div id="wish-wren-body">
+          <img id="wish-wren-stand" src="assets/hero.webp" alt="" />
+          <img id="wish-wren-cheer" src="assets/hero_win.webp" alt="" />
+        </div>
+      </div>
+      <div id="wish-glow" data-layout-ignore></div>
+      <div id="wish-sparks" data-layout-ignore></div>
+    </div>
+    <div id="wish-flood" class="clip" data-start="4.5" data-duration="0.9" data-track-index="1" data-layout-ignore></div>
+  </div>
+  <script>
+    (() => {
+      // Seeded random numbers: every render draws the same snow and sparks.
+      const rng = (seed) => () => {
+        seed |= 0;
+        seed = (seed + 0x6d2b79f5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      const R = rng(1213);
+      const tl = gsap.timeline({ paused: true });
+      const SCENE = 5.4;
+
+      // --- Snow: constant fall with a gentle sway (linear is the point here).
+      const snow = document.getElementById("wish-snow");
+      for (let i = 0; i < 90; i++) {
+        const f = document.createElement("div");
+        f.className = "wish-flake";
+        f.id = `wish-flake-${i}`;
+        const size = 4 + R() * 12;
+        f.style.width = f.style.height = `${size}px`;
+        f.style.opacity = (0.35 + R() * 0.6).toFixed(2);
+        snow.appendChild(f);
+        const x = R() * 2000 - 40;
+        const y0 = -60 - R() * 1100;
+        const speed = 90 + size * 14;
+        const sway = 20 + R() * 40;
+        tl.set(f, { x, y: y0 }, 0);
+        tl.to(f, { y: y0 + speed * SCENE, duration: SCENE, ease: "none" }, 0);
+        tl.to(f, { x: x + sway, duration: SCENE / 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+      }
+
+      // --- Camera: a slow drift toward the windowsill, eased both ways.
+      tl.fromTo("#wish-cam", { scale: 1.12, x: -40, y: 10 }, { scale: 1.02, x: 0, y: 0, duration: 4.4, ease: "power2.inOut" }, 0);
+
+      // --- Robin: three hops along the sill, each with anticipation, stretch and a landing squash.
+      const SILL = 900;
+      tl.set("#wish-robin", { x: -260, y: SILL - 190 }, 0);
+      const hops = [
+        [-260, 60],
+        [60, 330],
+        [330, 560],
+      ];
+      let t = 0.5;
+      hops.forEach(([from, to], i) => {
+        tl.to("#wish-robin-body", { scaleY: 0.82, scaleX: 1.12, duration: 0.1, ease: "power2.out" }, t);
+        tl.to("#wish-robin", { x: to, duration: 0.42, ease: "power1.inOut" }, t + 0.1);
+        tl.to("#wish-robin", { y: SILL - 190 - (110 - i * 20), duration: 0.21, ease: "power2.out" }, t + 0.1);
+        tl.to("#wish-robin", { y: SILL - 190, duration: 0.21, ease: "power2.in" }, t + 0.31);
+        tl.to("#wish-robin-body", { scaleY: 1.12, scaleX: 0.9, rotation: -8, duration: 0.18, ease: "power2.out" }, t + 0.1);
+        tl.to("#wish-robin-body", { scaleY: 0.86, scaleX: 1.1, rotation: 0, duration: 0.08, ease: "power2.in" }, t + 0.5);
+        tl.to("#wish-robin-body", { scaleY: 1, scaleX: 1, duration: 0.2, ease: "back.out(3)" }, t + 0.58);
+        t += 0.8;
+      });
+      // It stops and tips its head up toward Wren.
+      tl.to("#wish-robin-body", { rotation: -14, duration: 0.3, ease: "back.out(2)" }, 2.95);
+
+      // --- Wren walks in from the right, leans, lands with weight and settles.
+      const WREN_X = 1230;
+      tl.set("#wish-wren", { y: 1040 - 860 }, 0);
+      tl.set("#wish-wren-cheer", { opacity: 0 }, 0);
+      tl.fromTo("#wish-wren", { x: 2000 }, { x: WREN_X, duration: 0.9, ease: "power3.out" }, 0.9);
+      tl.fromTo("#wish-wren-body", { rotation: -6 }, { rotation: 0, duration: 1.1, ease: "elastic.out(1, 0.6)" }, 1.05);
+      tl.to("#wish-wren-body", { scaleY: 0.96, scaleX: 1.02, duration: 0.12, ease: "power2.out" }, 1.75);
+      tl.to("#wish-wren-body", { scaleY: 1, scaleX: 1, duration: 0.35, ease: "power2.out" }, 1.87);
+      // Idle breath while she looks at the robin.
+      tl.to("#wish-wren-body", { scaleY: 1.012, duration: 0.35, ease: "sine.inOut", yoyo: true, repeat: 1 }, 2.25);
+
+      // --- The take: a dip of anticipation, then she lifts the globe high.
+      tl.to("#wish-wren-body", { scaleY: 0.95, scaleX: 1.03, duration: 0.14, ease: "power2.in" }, 3.0);
+      tl.set("#wish-wren-stand", { opacity: 0 }, 3.14);
+      tl.set("#wish-wren-cheer", { opacity: 1 }, 3.14);
+      tl.to("#wish-wren-body", { scaleY: 1.05, scaleX: 0.98, duration: 0.14, ease: "power2.out" }, 3.14);
+      tl.to("#wish-wren-body", { scaleY: 1, scaleX: 1, duration: 0.45, ease: "elastic.out(1, 0.5)" }, 3.29);
+
+      // Globe in the raised hands (hero_win.webp: globe at 75.6% across, 6.8% down).
+      const GX = WREN_X + 300 - 258 + 0.756 * 517;
+      const GY = 180 + 0.068 * 860;
+      tl.set("#wish-glow", { x: GX, y: GY, scale: 0.2, opacity: 0 }, 0);
+      tl.to("#wish-glow", { opacity: 1, scale: 1, duration: 0.5, ease: "expo.out" }, 3.2);
+      tl.to("#wish-glow", { scale: 1.35, duration: 0.9, ease: "sine.inOut" }, 3.7);
+
+      // Golden snow bursts out of the globe.
+      const sparks = document.getElementById("wish-sparks");
+      for (let i = 0; i < 46; i++) {
+        const s = document.createElement("div");
+        s.className = "wish-spark";
+        s.id = `wish-spark-${i}`;
+        sparks.appendChild(s);
+        const a = R() * Math.PI * 2;
+        const d = 160 + R() * 520;
+        const start = 3.35 + R() * 0.5;
+        const sc = 0.6 + R() * 1.4;
+        tl.fromTo(s, { x: GX, y: GY, opacity: 0, scale: sc }, { opacity: 1, duration: 0.08 }, start);
+        tl.to(s, { x: GX + Math.cos(a) * d, y: GY + Math.sin(a) * d * 0.8 + 60, duration: 1.1, ease: "expo.out" }, start);
+        tl.to(s, { opacity: 0, duration: 0.5, ease: "power1.in" }, start + 0.7);
+      }
+
+      // --- Transition: the globe's light grows past the frame (object becomes the world).
+      tl.fromTo("#wish-flood", { x: GX, y: GY, scale: 0.4, opacity: 0.2 }, { scale: 34, opacity: 1, duration: 0.8, ease: "power3.in" }, 4.5);
+
+      window.__timelines["wish"] = tl;
+    })();
+  </script>
+</template>

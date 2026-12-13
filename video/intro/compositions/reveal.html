@@ -1,0 +1,186 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Fredoka";
+      src: url("assets/fonts/fredoka.woff2") format("woff2");
+      font-weight: 300 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #061026;
+      font-family: "Fredoka", sans-serif;
+    }
+    #reveal-bg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+    }
+    #reveal-shade {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 55% at 50% 42%, rgba(6, 16, 38, 0.15) 0%, rgba(6, 16, 38, 0.55) 70%, rgba(4, 10, 26, 0.85) 100%),
+        linear-gradient(180deg, rgba(4, 10, 26, 0) 55%, rgba(4, 10, 26, 0.7) 100%);
+    }
+    .reveal-flake {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, rgba(255, 255, 255, 0.7) 45%, rgba(255, 255, 255, 0) 72%);
+    }
+    #reveal-logo {
+      position: absolute;
+      left: 510px;
+      top: 70px;
+      width: 900px;
+      height: 453px;
+    }
+    #reveal-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .reveal-sym {
+      position: absolute;
+      top: 520px;
+      width: 150px;
+      height: 150px;
+    }
+    .reveal-sym img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    #reveal-max {
+      position: absolute;
+      left: 0;
+      top: 715px;
+      width: 1920px;
+      text-align: center;
+      font-size: 112px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      color: #ffd66b;
+      text-shadow: 0 6px 0 #9a5a10, 0 0 36px rgba(255, 196, 80, 0.55);
+    }
+    #reveal-max span {
+      display: inline-block;
+      margin: 0 0.14em;
+    }
+    #reveal-tag {
+      position: absolute;
+      left: 0;
+      top: 868px;
+      width: 1920px;
+      text-align: center;
+      font-size: 44px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #f4f7ff;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+    }
+    #reveal-flood {
+      position: absolute;
+      inset: 0;
+      background: #fff6e0;
+    }
+  </style>
+  <div id="root" data-composition-id="reveal" data-width="1920" data-height="1080">
+    <div id="reveal-scene" class="clip" data-start="0" data-duration="4.6" data-track-index="0" data-layout-allow-overflow data-layout-allow-overlap>
+      <img id="reveal-bg" src="assets/bg_base.webp" alt="" />
+      <div id="reveal-shade"></div>
+      <div id="reveal-snow" data-layout-ignore></div>
+      <div id="reveal-logo"><img src="assets/logo.webp" alt="Snowglobe: The Keeper's Wish" /></div>
+      <div id="reveal-syms">
+        <div class="reveal-sym" id="reveal-sym-0"><img src="assets/H2.webp" alt="" /></div>
+        <div class="reveal-sym" id="reveal-sym-1"><img src="assets/H3.webp" alt="" /></div>
+        <div class="reveal-sym" id="reveal-sym-2"><img src="assets/W.webp" alt="" /></div>
+        <div class="reveal-sym" id="reveal-sym-3"><img src="assets/S.webp" alt="" /></div>
+        <div class="reveal-sym" id="reveal-sym-4"><img src="assets/H1.webp" alt="" /></div>
+        <div class="reveal-sym" id="reveal-sym-5"><img src="assets/H4.webp" alt="" /></div>
+        <div class="reveal-sym" id="reveal-sym-6"><img src="assets/H5.webp" alt="" /></div>
+      </div>
+      <div id="reveal-max"><span id="reveal-w0">UP</span><span id="reveal-w1">TO</span><span id="reveal-w2">10,000x</span></div>
+      <div id="reveal-tag">Shake the globe. Make a wish.</div>
+    </div>
+    <div id="reveal-flood" class="clip" data-start="0" data-duration="0.7" data-track-index="1" data-layout-ignore></div>
+  </div>
+  <script>
+    (() => {
+      const rng = (seed) => () => {
+        seed |= 0;
+        seed = (seed + 0x6d2b79f5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      const R = rng(2512);
+      const tl = gsap.timeline({ paused: true });
+      const SCENE = 4.6;
+
+      // --- Snow keeps falling under the title.
+      const snow = document.getElementById("reveal-snow");
+      for (let i = 0; i < 80; i++) {
+        const f = document.createElement("div");
+        f.className = "reveal-flake";
+        f.id = `reveal-flake-${i}`;
+        const size = 4 + R() * 11;
+        f.style.width = f.style.height = `${size}px`;
+        f.style.opacity = (0.3 + R() * 0.55).toFixed(2);
+        snow.appendChild(f);
+        const x = R() * 2000 - 40;
+        const y0 = -60 - R() * 900;
+        const speed = 80 + size * 13;
+        tl.set(f, { x, y: y0 }, 0);
+        tl.to(f, { y: y0 + speed * SCENE, duration: SCENE, ease: "none" }, 0);
+        tl.to(f, { x: x + 20 + R() * 35, duration: SCENE / 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+      }
+
+      // --- The globe's light clears, and the room settles into place behind it.
+      tl.fromTo("#reveal-flood", { opacity: 1 }, { opacity: 0, duration: 0.55, ease: "power1.inOut" }, 0.1);
+      tl.fromTo("#reveal-bg", { scale: 1.08 }, { scale: 1, duration: 4.6, ease: "power2.out" }, 0);
+
+      // --- Logo lands with weight, then holds still.
+      tl.fromTo(
+        "#reveal-logo",
+        { scale: 0.6, opacity: 0, y: 30, filter: "blur(12px)" },
+        { scale: 1, opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "back.out(1.6)" },
+        0.25,
+      );
+
+      // --- Symbols pop up along a gentle arc, outside in toward the centre.
+      const N = 7;
+      const GAP = 190;
+      const order = [3, 2, 4, 1, 5, 0, 6];
+      for (let i = 0; i < N; i++) {
+        const off = i - (N - 1) / 2;
+        const x = 960 - 75 + off * GAP;
+        const y = Math.abs(off) * Math.abs(off) * 9;
+        const start = 0.85 + order.indexOf(i) * 0.07;
+        tl.set(`#reveal-sym-${i}`, { x, y: y + 40, scale: 0.3, opacity: 0, rotation: off * 6 }, 0);
+        tl.to(`#reveal-sym-${i}`, { y, scale: 1, opacity: 1, rotation: off * 2, duration: 0.5, ease: "back.out(2.2)" }, start);
+      }
+
+      // --- "UP TO 10,000x": word by word, the number lands last and biggest.
+      ["#reveal-w0", "#reveal-w1"].forEach((w, i) => {
+        tl.fromTo(w, { opacity: 0, y: 30, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 1.45 + i * 0.12);
+      });
+      tl.fromTo(
+        "#reveal-w2",
+        { opacity: 0, scale: 1.5, filter: "blur(10px)" },
+        { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.5, ease: "expo.out" },
+        1.75,
+      );
+
+      // --- The quiet line, then a long hold.
+      tl.fromTo("#reveal-tag", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 2.25);
+
+      window.__timelines["reveal"] = tl;
+    })();
+  </script>
+</template>
