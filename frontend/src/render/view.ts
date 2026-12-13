@@ -68,6 +68,8 @@ export type ViewCallbacks = {
   onWin(cents: number): void;
   onFreeSpins(info: { spin: number; total: number } | null): void;
   fmt(cents: number): string;
+  /** Plays the free spins intro clip for this award; resolves false if there is none to play. */
+  featureIntro?(spins: number): Promise<boolean>;
 };
 
 const textStyle = (size: number, fill = '#ffffff', extra: Partial<TextStyleOptions> = {}): TextStyleOptions => ({
@@ -452,7 +454,10 @@ export class GameView implements Presenter {
         await this.pulse(e.positions, 0x9fe6ff);
         this.synth.play('feature');
         this.synth.setMood('bright');
-        await this.banner('FREE SPINS', `${e.totalFs}`, 1800, 'The globe is shaken!', this.tex.banners.freespins, BANNER_PLAQUE.freespins);
+        // The full intro clip plays at normal speed; turbo, skips and recovery keep the short banner.
+        if (this.tl.instant || this.hurry || this.turbo || !(await this.cb.featureIntro?.(e.totalFs))) {
+          await this.banner('FREE SPINS', `${e.totalFs}`, 1800, 'The globe is shaken!', this.tex.banners.freespins, BANNER_PLAQUE.freespins);
+        }
         return running;
       case 'freeSpinRetrigger':
         await this.pulse(e.positions, 0x9fe6ff);

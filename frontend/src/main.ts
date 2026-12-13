@@ -8,7 +8,12 @@ import { RgsBackend, type GameBackend } from './rgs/backend';
 import { DemoBackend, type SampleFile } from './rgs/demoBackend';
 import { loadGameFont } from './render/font';
 import { GameView } from './render/view';
+import { artUrl } from './render/textures';
+import { cinematicUrl, playCinematic, preloadCinematic, skipCinematic } from './ui/cinematic';
 import { Hud, type FeConfig } from './ui/hud';
+
+/** Free spins awards that have their own intro clip (3, 4 and 5 scatters). */
+const BONUS_INTROS = new Set([10, 12, 15]);
 
 const MODE_COST: Record<BetModeName, number> = { base: 1, bonus: 100 };
 
@@ -56,6 +61,11 @@ async function main() {
     onWin: (c) => hud?.setWin(c > 0 ? fmtCents(c) : '—'),
     onFreeSpins: (i) => hud?.setFreeSpins(i),
     fmt: fmtCents,
+    featureIntro: async (spins) => {
+      if (!BONUS_INTROS.has(spins)) return false;
+      await playCinematic(cinematicUrl(`bonus_${spins}`), { backdrop: artUrl('bg_free') });
+      return true;
+    },
   });
   const controller = new RoundController(backend, view);
 
@@ -67,14 +77,28 @@ async function main() {
   await view.init(document.getElementById('game')!);
 
   setLoading('Connecting…');
+  const authing = controller.authenticateOnly();
+  authing.catch(() => undefined);
   let auth;
   try {
-    auth = await controller.authenticateOnly();
+    // Connect while the game intro plays; the intro ends on "Tap to play", which also unlocks sound.
+    const intro = new URLSearchParams(location.search).has('nointro')
+      ? Promise.resolve()
+      : playCinematic(cinematicUrl('intro'), {
+          holdLabel: 'TAP TO PLAY',
+          onPress: () => synth.unlock(),
+          backdrop: artUrl('bg_base_portrait'),
+        });
+    setLoading(null);
+    await intro;
+    setLoading('Connecting…');
+    auth = await authing;
   } catch (e) {
     setLoading(`Could not connect: ${e instanceof Error ? e.message : String(e)}`);
     return;
   }
   setLoading(null);
+  for (const n of BONUS_INTROS) preloadCinematic(cinematicUrl(`bonus_${n}`));
   currency = auth.balance.currency;
   betLevels = auth.betLevels.filter((l) => l >= auth.minBet && l <= auth.maxBet);
   betIdx = Math.max(0, betLevels.indexOf(auth.defaultBetLevel));
@@ -88,6 +112,7 @@ async function main() {
   const play = async (mode: BetModeName) => {
     synth.unlock();
     if (!controller.canSpin()) {
+      skipCinematic();
       view.skip();
       return;
     }
@@ -128,7 +153,10 @@ async function main() {
         void play('base');
       },
       stopAutoplay: () => (autoplay = false),
-      skip: () => view.skip(),
+      skip: () => {
+        skipCinematic();
+        view.skip();
+      },
       retrySettle: () => {
         hud!.toast(null);
         void controller.settle();

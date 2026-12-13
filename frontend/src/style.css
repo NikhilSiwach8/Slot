@@ -97,6 +97,18 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 .rules .fine { font-size: 12px; opacity: 0.75; }
 .settings { display: flex; gap: 16px; align-items: center; justify-content: center; margin: 14px 0 6px; }
 
+/* Full-screen intro clips (game intro on load, free spins intro on trigger). */
+.cinematic { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #061026 center / cover no-repeat; animation: cine-in 0.25s ease-out; }
+.cinematic.out { opacity: 0; transition: opacity 0.25s ease-in; pointer-events: none; }
+.cinematic video { width: 100%; height: 100%; object-fit: contain; }
+.cinematic-skip { position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); padding: 8px 18px; border-radius: 999px; background: rgba(6, 16, 38, 0.6); border: 1px solid rgba(220, 238, 255, 0.5); font-weight: 600; letter-spacing: 0.08em; }
+.cinematic-go { position: absolute; bottom: max(3.5vh, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 14px 44px; border-radius: 999px; font-size: 22px; white-space: nowrap; box-shadow: 0 0 24px rgba(255, 210, 120, 0.55); animation: cine-in 0.35s ease-out; }
+@keyframes cine-in { from { opacity: 0; } }
+@media (orientation: portrait) {
+  .cinematic video { height: auto; box-shadow: 0 0 60px rgba(0, 0, 0, 0.6); }
+  .cinematic-go { font-size: 18px; padding: 12px 34px; }
+}
+
 @media (orientation: portrait), (max-width: 760px) {
   .bar { flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px max(10px, env(safe-area-inset-bottom)); }
   .stat.bet { order: 1; flex-basis: 100%; max-width: none; }
