@@ -54,6 +54,11 @@ export class Synth {
     if (this.ctx) this.music.gain.setTargetAtTime(on ? 0.32 : 0, this.ctx.currentTime, 0.3);
   }
 
+  /** Fades the game's own music out (or back) while a video clip with its own score plays. */
+  duck(on: boolean) {
+    if (this.ctx) this.music.gain.setTargetAtTime(on || !this.musicOn ? 0 : 0.32, this.ctx.currentTime, on ? 0.15 : 0.6);
+  }
+
   setMood(m: 'calm' | 'bright' | 'tense' | 'grand') {
     if (m === this.mood) return;
     this.mood = m;

@@ -1,7 +1,8 @@
 /**
  * Full-screen video clips (the game intro and the free spins intro) played over the game.
- * Clips are silent, so they autoplay muted and inline on every browser. A clip that fails to
- * load or play resolves at once and the game carries on without it.
+ * Clips carry their own music and sound. They play with sound after a user gesture; if the
+ * browser refuses, they fall back to muted. A clip that fails to load or play resolves at
+ * once and the game carries on without it.
  */
 
 const pool = new Map<string, HTMLVideoElement>();
@@ -34,10 +35,8 @@ export const cinematicUrl = (name: string) => `${import.meta.env.BASE_URL}video/
 export type CinematicOptions = {
   /** Label for the skip button. */
   skipLabel?: string;
-  /** After the clip ends, hold its last frame with this button until it is pressed. */
-  holdLabel?: string;
-  /** Called on the user's press (skip or hold button), e.g. to unlock audio. */
-  onPress?: () => void;
+  /** Play without sound (sound is off in the game). Default false. */
+  muted?: boolean;
   /** Art shown (dimmed) around the clip where the screen is not 16:9, e.g. a portrait phone. */
   backdrop?: string;
 };
@@ -61,6 +60,8 @@ export function playCinematic(src: string, opts: CinematicOptions = {}): Promise
   layer.append(video, skip);
   document.body.appendChild(layer);
   video.currentTime = 0;
+  video.muted = opts.muted ?? false;
+  video.volume = 0.85;
 
   return new Promise((resolve) => {
     let done = false;
@@ -82,12 +83,8 @@ export function playCinematic(src: string, opts: CinematicOptions = {}): Promise
       }, 280);
       resolve();
     };
-    const press = () => {
-      opts.onPress?.();
-      finish();
-    };
     active = { finish };
-    skip.addEventListener('click', press, on);
+    skip.addEventListener('click', finish, on);
     video.addEventListener('error', finish, on);
     const armGuard = () => {
       window.clearTimeout(guard);
@@ -95,24 +92,13 @@ export function playCinematic(src: string, opts: CinematicOptions = {}): Promise
     };
     if (Number.isFinite(video.duration)) armGuard();
     else video.addEventListener('loadedmetadata', armGuard, on);
-    video.addEventListener(
-      'ended',
-      () => {
-        if (!opts.holdLabel) return finish();
-        skip.remove();
-        const go = document.createElement('button');
-        go.type = 'button';
-        go.className = 'cinematic-go gold';
-        go.textContent = opts.holdLabel;
-        go.addEventListener('click', press, on);
-        layer.appendChild(go);
-        layer.addEventListener('click', (e) => (e.target === layer || e.target === video ? press() : undefined), on);
-        window.clearTimeout(guard);
-        go.focus();
-      },
-      on,
-    );
-    video.play().catch(() => finish());
+    video.addEventListener('ended', finish, on);
+    video.play().catch(() => {
+      if (done || video.muted) return finish();
+      // Autoplay with sound refused: play it silently rather than not at all.
+      video.muted = true;
+      video.play().catch(() => finish());
+    });
   });
 }
 

@@ -25,6 +25,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ice); outli
 #loading { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; background: radial-gradient(circle at 50% 40%, #1b3c7a, #061026 70%); z-index: 10; }
 #loading[hidden] { display: none; }
 #loading p { letter-spacing: 0.2em; color: var(--frost); }
+#loading.ready .globe { animation: none; }
+#loading .start { margin-top: 26px; padding: 14px 44px; border-radius: 999px; font-size: 22px; white-space: nowrap; box-shadow: 0 0 24px rgba(255, 210, 120, 0.55); }
 #loading .globe { width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 50%; border: 3px solid var(--frost); background: radial-gradient(circle at 35% 30%, #fff, #7fb4e6 70%); animation: shake 1.2s ease-in-out infinite; }
 @keyframes shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
 
@@ -102,12 +104,10 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 .cinematic.out { opacity: 0; transition: opacity 0.25s ease-in; pointer-events: none; }
 .cinematic video { width: 100%; height: 100%; object-fit: contain; }
 .cinematic-skip { position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); padding: 8px 18px; border-radius: 999px; background: rgba(6, 16, 38, 0.6); border: 1px solid rgba(220, 238, 255, 0.5); font-weight: 600; letter-spacing: 0.08em; }
-.cinematic-go { position: absolute; bottom: max(3.5vh, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 14px 44px; border-radius: 999px; font-size: 22px; white-space: nowrap; box-shadow: 0 0 24px rgba(255, 210, 120, 0.55); animation: cine-in 0.35s ease-out; }
 @keyframes cine-in { from { opacity: 0; } }
 @media (orientation: portrait) {
   .cinematic video { height: auto; box-shadow: 0 0 60px rgba(0, 0, 0, 0.6); }
-  .cinematic-go { font-size: 18px; padding: 12px 34px; }
-}
+  }
 
 @media (orientation: portrait), (max-width: 760px) {
   .bar { flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px max(10px, env(safe-area-inset-bottom)); }

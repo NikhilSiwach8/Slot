@@ -32,6 +32,27 @@ function pickBackend(): GameBackend {
   );
 }
 
+/** Shows the start button on the loading screen; resolves on the player's tap. */
+function waitForStart(): Promise<void> {
+  const el = document.getElementById('loading')!;
+  el.hidden = false;
+  el.classList.add('ready');
+  el.querySelector('p')!.textContent = 'The globe is ready';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'start gold';
+  btn.textContent = 'TAP TO START';
+  el.appendChild(btn);
+  btn.focus();
+  return new Promise((resolve) =>
+    btn.addEventListener('click', () => {
+      btn.remove();
+      el.classList.remove('ready');
+      resolve();
+    }, { once: true }),
+  );
+}
+
 function setLoading(text: string | null) {
   const el = document.getElementById('loading')!;
   el.hidden = text === null;
@@ -63,7 +84,9 @@ async function main() {
     fmt: fmtCents,
     featureIntro: async (spins) => {
       if (!BONUS_INTROS.has(spins)) return false;
-      await playCinematic(cinematicUrl(`bonus_${spins}`), { backdrop: artUrl('bg_free') });
+      synth.duck(true);
+      await playCinematic(cinematicUrl(`bonus_${spins}`), { backdrop: artUrl('bg_free'), muted: synth.muted });
+      synth.duck(false);
       return true;
     },
   });
@@ -81,16 +104,18 @@ async function main() {
   authing.catch(() => undefined);
   let auth;
   try {
-    // Connect while the game intro plays; the intro ends on "Tap to play", which also unlocks sound.
-    const intro = new URLSearchParams(location.search).has('nointro')
-      ? Promise.resolve()
-      : playCinematic(cinematicUrl('intro'), {
-          holdLabel: 'TAP TO PLAY',
-          onPress: () => synth.unlock(),
-          backdrop: artUrl('bg_base_portrait'),
-        });
+    // Connect while the player taps start and the game intro plays. The tap unlocks sound.
+    let intro = Promise.resolve();
+    if (!new URLSearchParams(location.search).has('nointro')) {
+      preloadCinematic(cinematicUrl('intro'));
+      await waitForStart();
+      synth.unlock();
+      synth.duck(true);
+      intro = playCinematic(cinematicUrl('intro'), { backdrop: artUrl('bg_base_portrait'), muted: synth.muted });
+    }
     setLoading(null);
     await intro;
+    synth.duck(false);
     setLoading('Connecting…');
     auth = await authing;
   } catch (e) {
