@@ -1,0 +1,68 @@
+{
+    "workingName": "SNOWGLOBE: The Keeper's Wish",
+    "frontendConfig": {
+        "file": "fe_config.json",
+        "sha256": "297b5b8f9a80e7e7ca1416181f95fedc13b3d7704ea1137f7ab3081286088860"
+    },
+    "gameID": "snowglobe",
+    "rtp": 96.2,
+    "betDenomination": 1000,
+    "minDenomination": 10,
+    "providerNumber": 0,
+    "standardForceFile": {
+        "file": "force.json",
+        "sha256": "dce12cb8a88cf2d42653f63380033b0edcc72615830ff91c136a4cc04d4fcce1"
+    },
+    "bookShelfConfig": [
+        {
+            "name": "base",
+            "tables": [
+                {
+                    "file": "lookUpTable_base_0.csv",
+                    "sha256": "328a3a2bbb84087303eaf7246d7114c525f3d6d908dad5c87f9a9328dc087cfb"
+                }
+            ],
+            "cost": 1.0,
+            "rtp": 0.962,
+            "std": 13.11,
+            "bookLength": 1000000,
+            "feature": true,
+            "autoEndRoundDisabled": false,
+            "buyBonus": false,
+            "maxWin": 10000,
+            "booksFile": {
+                "file": "books_base.jsonl.zst",
+                "sha256": "594e76ce20d3a2a4798b09184efbe71aab0e12aeceb0dcb56041cf3faf73e345"
+            },
+            "forceFile": {
+                "file": "force_record_base.json",
+                "sha256": "0fd8dce95a11595cdb0b459aa2fe0f1ee57ee64f2ab7123ccfb52641189a70e7"
+            }
+        },
+        {
+            "name": "bonus",
+            "tables": [
+                {
+                    "file": "lookUpTable_bonus_0.csv",
+                    "sha256": "ed6ea222974321887cca9da020818353c6f874cee85299ac2e8fde9107029f31"
+                }
+            ],
+            "cost": 100.0,
+            "rtp": 0.962,
+            "std": 1.95,
+            "bookLength": 1000000,
+            "feature": false,
+            "autoEndRoundDisabled": false,
+            "buyBonus": true,
+            "maxWin": 10000,
+            "booksFile": {
+                "file": "books_bonus.jsonl.zst",
+                "sha256": "17c5261ef1e96100bf8680409975ff9102c0eb7309e893ce3c98d26845a97e20"
+            },
+            "forceFile": {
+                "file": "force_record_bonus.json",
+                "sha256": "444872cc08d781b08e5d6315dbdd136c03d27af4aeac8d880c61f1afcafa9a52"
+            }
+        }
+    ]
+}

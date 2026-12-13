@@ -79,6 +79,17 @@ if ! sha256sum --check --status "$hashes" 2>/dev/null; then
   env/bin/pip install -q -e .
   sha256sum "$ROOT/.claude/hooks/session-start.sh" requirements.txt > "$hashes" || rm -f "$hashes"
 fi
+# SNOWGLOBE math lives in math/snowglobe; the SDK runs games from its own games/ folder.
+ln -sfn ../../../math/snowglobe "$ROOT/vendor/math-sdk/games/snowglobe"
+
+# --- frontend (SNOWGLOBE) ---------------------------------------------------
+cd "$ROOT/frontend"
+hashes=node_modules/.session-start.sha256
+if ! sha256sum --check --status "$hashes" 2>/dev/null; then
+  rm -f "$hashes"
+  PATH="$NODE24/bin:$PATH" npm ci --no-audit --no-fund
+  sha256sum "$ROOT/.claude/hooks/session-start.sh" package.json package-lock.json > "$hashes" || rm -f "$hashes"
+fi
 
 # --- Every session ---------------------------------------------------------
 if [ -n "${CLAUDE_ENV_FILE:-}" ]; then

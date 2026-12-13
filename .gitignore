@@ -2,3 +2,19 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Math SDK outputs: books and lookup tables are large and fully reproducible
+# (math/snowglobe/run.py, deterministic seeds). Reports and small configs are tracked.
+math/snowglobe/library/*
+!math/snowglobe/library/reports/
+!math/snowglobe/library/configs/
+math/snowglobe/library/configs/*
+!math/snowglobe/library/configs/config.json
+!math/snowglobe/library/configs/config_fe_snowglobe.json
+!math/snowglobe/library/configs/books_*.verification.json
+!math/snowglobe/library/stats_summary.json
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/

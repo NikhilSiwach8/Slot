@@ -1,0 +1,99 @@
+:root {
+  --gold: #ffe9a8;
+  --frost: #d9f2ff;
+  --ice: #9fe6ff;
+  --ink: #061026;
+  --panel: rgba(10, 26, 64, 0.82);
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #f4f8ff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; touch-action: manipulation; }
+#game { position: fixed; inset: 0; }
+#game canvas { display: block; }
+#hud { position: fixed; inset: 0; pointer-events: none; }
+.hud > * { pointer-events: auto; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
+.gold { background: linear-gradient(#fff1c4, #d7a748); color: #2a1a00; border: 2px solid #fff6d8; font-weight: 900; letter-spacing: 0.08em; }
+
+#loading { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; background: radial-gradient(circle at 50% 40%, #1b3c7a, #061026 70%); z-index: 10; }
+#loading[hidden] { display: none; }
+#loading p { letter-spacing: 0.2em; color: var(--frost); }
+#loading .globe { width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 50%; border: 3px solid var(--frost); background: radial-gradient(circle at 35% 30%, #fff, #7fb4e6 70%); animation: shake 1.2s ease-in-out infinite; }
+@keyframes shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+
+.demo { position: absolute; top: 10px; right: 14px; font-size: 12px; padding: 4px 12px; border-radius: 6px; background: rgba(120, 30, 60, 0.85); letter-spacing: 0.06em; }
+.toast { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); max-width: min(92vw, 640px); display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-radius: 10px; background: rgba(40, 8, 24, 0.92); border: 1px solid #ff6b8a; z-index: 3; }
+.toast[hidden] { display: none; }
+.toast .retry { border: 1px solid var(--gold); background: transparent; border-radius: 6px; padding: 4px 10px; }
+
+/* Buy Feature: left side under the logo, like a hanging glass tag */
+.buy { position: absolute; left: max(18px, 2.4vw); top: 46%; display: grid; justify-items: center; gap: 2px; padding: 14px 18px; min-width: 150px; border-radius: 20px; border: 3px solid var(--frost); background: radial-gradient(circle at 40% 25%, rgba(255, 255, 255, 0.35), rgba(30, 70, 140, 0.92) 60%); box-shadow: 0 0 22px rgba(159, 230, 255, 0.45); }
+.buy small { letter-spacing: 0.3em; color: var(--frost); }
+.buy b { font-size: 18px; letter-spacing: 0.06em; color: var(--gold); }
+.buy .buycost { font-size: 13px; opacity: 0.9; }
+.fsinfo { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); padding: 6px 18px; border-radius: 999px; background: var(--panel); border: 1px solid var(--gold); color: var(--gold); letter-spacing: 0.14em; font-weight: 700; }
+.fsinfo[hidden], .autopop[hidden] { display: none; }
+
+/* Bottom bar */
+.bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 18px; padding: 10px 22px max(10px, env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(4, 10, 30, 0.96), rgba(4, 10, 30, 0.7) 70%, transparent); }
+.icon { width: 46px; height: 46px; flex: none; border-radius: 50%; border: 2px solid rgba(217, 242, 255, 0.6); background: var(--panel); font-size: 22px; line-height: 1; }
+.icon[aria-pressed='true'].turbo, .icon.auto.on { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(255, 233, 168, 0.5); }
+.icon[aria-pressed='false'].sound { opacity: 0.45; text-decoration: line-through; }
+.stat label { display: block; font-size: 11px; letter-spacing: 0.2em; color: var(--ice); white-space: nowrap; }
+.stat b { font-size: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat.bet { flex: 1; max-width: 360px; }
+.stat.bet label b { font-size: 15px; color: #fff; margin-left: 6px; letter-spacing: 0; }
+.betslider { width: 100%; accent-color: #d7a748; }
+.stat.win { margin-left: auto; text-align: right; }
+.stat.win b { color: var(--gold); }
+.spin { width: 104px; height: 104px; flex: none; margin-top: -40px; border-radius: 50%; border: 4px solid #ffffff; background: radial-gradient(circle at 38% 30%, #ffffff, #9fd7ff 40%, #2d6bb8 80%); color: #0b2148; font-weight: 900; font-size: 17px; letter-spacing: 0.1em; box-shadow: 0 0 26px rgba(159, 230, 255, 0.65), inset 0 -8px 16px rgba(0, 0, 60, 0.35); transition: transform 0.12s ease-out; }
+.spin:active { transform: scale(0.96); }
+.spin.spinning { animation: glow 1.2s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 44px rgba(255, 233, 168, 0.9); } }
+
+/* Autoplay rounds popup */
+.autopop { position: absolute; right: 22px; bottom: 96px; width: min(92vw, 360px); padding: 16px; border-radius: 18px; background: rgba(8, 22, 56, 0.96); border: 2px solid var(--frost); text-align: center; z-index: 2; }
+.autopop h4 { margin: 0 0 12px; letter-spacing: 0.18em; color: var(--frost); }
+.rounds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.rounds button { padding: 10px 0; border-radius: 10px; border: 1px solid rgba(217, 242, 255, 0.5); background: rgba(255, 255, 255, 0.06); font-weight: 700; }
+.rounds button.on { border-color: var(--gold); color: var(--gold); box-shadow: inset 0 0 12px rgba(255, 233, 168, 0.35); }
+.startauto { margin-top: 12px; width: 100%; padding: 10px; border-radius: 10px; }
+
+dialog { color: inherit; }
+dialog.rules, dialog.buyconfirm { max-width: min(92vw, 760px); max-height: 86vh; overflow: auto; background: #0b1a40; border: 2px solid var(--frost); border-radius: 18px; padding: 20px 24px; }
+dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+.buyconfirm { text-align: center; }
+.buyconfirm h3 { margin-top: 0; color: var(--gold); }
+.buyconfirm .cost { font-size: 20px; font-weight: 700; }
+.buyconfirm form, .rules form { display: flex; gap: 10px; justify-content: center; }
+.buyconfirm form button, .rules form button, .settings button { padding: 8px 20px; border-radius: 10px; border: 1px solid var(--frost); background: transparent; }
+.rules h2 { margin-top: 0; letter-spacing: 0.06em; color: var(--gold); }
+.rules h3 { color: var(--ice); margin-bottom: 6px; }
+.rules img { width: 34px; height: 34px; vertical-align: middle; }
+.rules table { width: 100%; border-collapse: collapse; }
+.rules td, .rules th { padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-align: center; }
+.rules td:nth-child(2) { text-align: left; }
+.rules .fine { font-size: 12px; opacity: 0.75; }
+.settings { display: flex; gap: 16px; align-items: center; justify-content: center; margin: 14px 0 6px; }
+
+@media (orientation: portrait), (max-width: 760px) {
+  .bar { flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px max(10px, env(safe-area-inset-bottom)); }
+  .stat.bet { order: 1; flex-basis: 100%; max-width: none; }
+  .menu { order: 2; }
+  .stat.bal { order: 3; }
+  .spin { order: 4; margin: 0 auto; width: 88px; height: 88px; }
+  .stat.win { order: 5; margin-left: 0; }
+  .turbo, .auto, .sound { order: 6; width: 40px; height: 40px; font-size: 18px; }
+  .stat b { font-size: 15px; }
+  .buy { top: 64px; left: 8px; min-width: 0; padding: 6px 10px; border-radius: 14px; border-width: 2px; }
+  .buy small { font-size: 9px; letter-spacing: 0.2em; }
+  .buy b { font-size: 12px; }
+  .buy .buycost { font-size: 10px; }
+  .demo { font-size: 10px; max-width: 46vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin.spinning, #loading .globe { animation: none; }
+}
