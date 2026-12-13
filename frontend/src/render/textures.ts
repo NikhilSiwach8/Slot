@@ -31,7 +31,13 @@ async function art(name: string): Promise<Texture | null> {
   try {
     const head = await fetch(artUrl(name), { method: 'HEAD' });
     if (!head.ok || !(head.headers.get('content-type') ?? '').startsWith('image/')) return null;
-    return await Assets.load<Texture>(artUrl(name));
+    const tex = await Assets.load<Texture>(artUrl(name));
+    // Full-resolution art is drawn much smaller than its pixels: mipmaps keep it smooth and sharp.
+    tex.source.autoGenerateMipmaps = true;
+    tex.source.scaleMode = 'linear';
+    tex.source.maxAnisotropy = 8;
+    tex.source.updateMipmaps();
+    return tex;
   } catch {
     return null;
   }
