@@ -6,6 +6,7 @@ Each prompt below is complete on its own; copy one code block at a time into you
 - Generate each asset separately. The game loads each one from `frontend/public/art/<name>.webp`, where `<name>` is the file name above its prompt without `.png` (for example `H1.webp`, `bg_base.webp`). Images are trimmed to their visible edges and stored as transparent WebP at in-game size.
 - Any file that is missing falls back to the placeholder art drawn in code (`frontend/src/render/art.ts`), so assets can arrive one at a time.
 - `wren_sheet.png` is a reference only: it is kept in `docs/art/`, not loaded by the game.
+- `frame.png` is placed using measured positions of its board opening and orb cradle (`FRAME_ART` in `frontend/src/render/view.ts`). A replacement frame needs those numbers measured again.
 - **Transparent assets:** if your tool cannot export transparency, the prompt asks for a flat light-grey background; remove it with any background remover.
 - **Text:** for assets with lettering (logo, banners), Ideogram renders text best. With other tools, generate the artwork, then add the lettering in an editor if the letters come out wrong.
 - **Consistency:** generate Wren's character sheet first (prompt 3.1). Use it as the character/style reference for every other prompt that shows her.

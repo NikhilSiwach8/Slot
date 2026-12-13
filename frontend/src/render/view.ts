@@ -14,10 +14,12 @@ const LAYOUTS = {
   landscape: {
     w: 1920, h: 1080, cell: 136,
     board: { x: 620, y: 206 },
-    logo: { x: 36, y: 26, w: 500 },
+    logo: { x: 36, y: 26, w: 480 },
     hero: { x: 1450, y: 236, w: 400, show: true },
     orb: { x: 960, y: 150 },
     fsPanel: { x: 290, y: 380 },
+    /** Painted frame: horizontal centre, top edge and height of the whole image, in design px. */
+    frameArt: { cx: 960, top: 6, h: 1000 },
   },
   portrait: {
     w: 1080, h: 1920, cell: 186,
@@ -25,14 +27,27 @@ const LAYOUTS = {
     logo: { x: 470, y: 36, w: 480 },
     hero: { x: 0, y: 0, w: 0, show: false },
     orb: { x: 540, y: 410 },
-    fsPanel: { x: 540, y: 1450 },
+    fsPanel: { x: 540, y: 1540 },
+    frameArt: { cx: 540, top: 286, h: 1178 },
   },
 };
 type Layout = (typeof LAYOUTS)['landscape'];
 /** Design height of the portrait content: logo at the top down to the free-spin counter under the board. */
-const PORTRAIT_CONTENT_H = 1530;
+const PORTRAIT_CONTENT_H = 1620;
 
 type Cell = { name: string; sprite: Sprite; glow: Sprite };
+
+/**
+ * Measurements of frontend/public/art/frame.webp in image pixels: the board opening and the
+ * round cradle the Snowfall orb sits in. The opening is wider than tall, so the frame is drawn
+ * 10% narrower than its height scale and the cells are slightly wider than tall.
+ */
+const FRAME_ART = { w: 1254, h: 1254, open: { x0: 169, x1: 1084, y0: 322, y1: 1090 }, cradle: { x: 625, y: 154, r: 110 }, squeeze: 0.9 };
+/** Gap between the painted opening and the symbols. */
+const FRAME_INSET = 10;
+
+/** Board geometry in design px: top-left of the grid, cell width and height, orb centre and size. */
+type BoardGeo = { x: number; y: number; cw: number; ch: number; orbX: number; orbY: number; orbD: number };
 
 /** Scale a sprite so its longer side is `size`, keeping the artwork's proportions. */
 function fit(sp: Sprite, size: number) {
@@ -85,12 +100,14 @@ export class GameView implements Presenter {
   private hero = new Sprite();
   private orb = new Container();
   private orbText!: Text;
+  private orbBody: Graphics | Sprite | null = null;
   private orbLabel!: Text;
   private tumbleText!: Text;
   private fsPanel = new Container();
   private fsText!: Text;
 
   private cells: Cell[][] = [];
+  private geo: BoardGeo = { x: 0, y: 0, cw: 136, ch: 136, orbX: 0, orbY: 0, orbD: 176 };
   /** Padded columns: index 0 = top padding, 1..5 visible, 6 = bottom padding. */
   private columns: string[][] = [];
   private freeGame = false;
@@ -142,9 +159,10 @@ export class GameView implements Presenter {
   }
 
   private applyLayout() {
-    const prevCell = this.layout.cell;
+    const prev = this.geo;
     this.pickLayout();
     const L = this.layout;
+    this.geo = this.boardGeo();
     const W = window.innerWidth;
     const H = window.innerHeight;
     if (L === LAYOUTS.portrait) {
@@ -166,12 +184,34 @@ export class GameView implements Presenter {
     this.logo.position.set(L.logo.x, L.logo.y);
     this.hero.visible = L.hero.show;
     this.placeHero();
-    this.boardLayer.position.set(L.board.x, L.board.y);
-    this.orb.position.set(L.orb.x, L.orb.y);
+    this.boardLayer.position.set(this.geo.x, this.geo.y);
+    this.orb.position.set(this.geo.orbX, this.geo.orbY);
+    if (this.orbBody instanceof Sprite) fit(this.orbBody, this.geo.orbD);
     this.fsPanel.position.set(L.fsPanel.x, L.fsPanel.y);
     this.drawFrame();
-    if (prevCell !== L.cell) this.buildCells();
+    if (prev.cw !== this.geo.cw || prev.ch !== this.geo.ch || !this.cells.length) this.buildCells();
     this.renderColumns();
+  }
+
+  /** Where the grid sits: inside the painted frame's opening when there is one, else the fixed layout. */
+  private boardGeo(): BoardGeo {
+    const L = this.layout;
+    if (!this.tex.frame) return { x: L.board.x, y: L.board.y, cw: L.cell, ch: L.cell, orbX: L.orb.x, orbY: L.orb.y, orbD: 176 };
+    const F = FRAME_ART;
+    const k = L.frameArt.h / F.h;
+    const kx = k * F.squeeze;
+    const left = L.frameArt.cx - (F.w * kx) / 2;
+    const top = L.frameArt.top;
+    const m = FRAME_INSET;
+    return {
+      x: left + F.open.x0 * kx + m,
+      y: top + F.open.y0 * k + m,
+      cw: ((F.open.x1 - F.open.x0) * kx - 2 * m) / REELS,
+      ch: ((F.open.y1 - F.open.y0) * k - 2 * m) / ROWS,
+      orbX: left + F.cradle.x * kx,
+      orbY: top + F.cradle.y * k,
+      orbD: 2 * F.cradle.r * k,
+    };
   }
 
   /** The background covers the whole window, cropping whichever edges overflow. */
@@ -207,20 +247,23 @@ export class GameView implements Presenter {
   }
 
   private drawFrame() {
-    const c = this.layout.cell;
-    const w = c * REELS;
-    const h = c * ROWS;
+    const { cw, ch } = this.geo;
+    const w = cw * REELS;
+    const h = ch * ROWS;
     const f = this.frame.clear();
     const painted = !!this.tex.frame;
+    const m = painted ? FRAME_INSET + 4 : 14;
     // Frosted glass panel with a silver rim and snow piled along the top edge.
     if (!painted) f.roundRect(-34, -34, w + 68, h + 68, 40).fill({ color: 0xcfe8ff, alpha: 0.22 }).stroke({ color: 0xe8f6ff, width: 6 });
-    f.roundRect(-14, -14, w + 28, h + 28, 26).fill({ color: 0x0a1838, alpha: 0.72 }).stroke({ color: 0x9cc8ef, width: painted ? 0 : 3 });
-    for (let r = 1; r < REELS; r++) f.moveTo(r * c, 0).lineTo(r * c, h).stroke({ color: 0x9cc8ef, alpha: 0.18, width: 2 });
+    f.roundRect(-m, -m, w + 2 * m, h + 2 * m, painted ? 8 : 26).fill({ color: 0x0a1838, alpha: 0.72 }).stroke({ color: 0x9cc8ef, width: painted ? 0 : 3 });
+    for (let r = 1; r < REELS; r++) f.moveTo(r * cw, 0).lineTo(r * cw, h).stroke({ color: 0x9cc8ef, alpha: 0.18, width: 2 });
     if (painted) {
-      // The painted frame's opening is about 82% of its width (see docs/ART_PROMPTS.md).
-      this.frameArt.anchor.set(0.5);
-      this.frameArt.scale.set(w / 0.82 / this.frameArt.texture.orig.width);
-      this.frameArt.position.set(w / 2, h / 2);
+      const L = this.layout;
+      const k = L.frameArt.h / FRAME_ART.h;
+      const kx = k * FRAME_ART.squeeze;
+      this.frameArt.anchor.set(0);
+      this.frameArt.scale.set(kx * (FRAME_ART.w / this.frameArt.texture.orig.width), k * (FRAME_ART.h / this.frameArt.texture.orig.height));
+      this.frameArt.position.set(L.frameArt.cx - (FRAME_ART.w * kx) / 2 - this.geo.x, L.frameArt.top - this.geo.y);
     } else {
       for (let x = -30; x < w + 30; x += 46) f.circle(x + 23, -34, 22 + ((x / 46) % 3) * 5).fill({ color: 0xffffff, alpha: 0.95 });
       for (const [x, y] of [[-34, -34], [w + 34, -34], [-34, h + 34], [w + 34, h + 34]]) {
@@ -250,8 +293,9 @@ export class GameView implements Presenter {
     if (this.tex.orb) {
       body = new Sprite(this.tex.orb);
       body.anchor.set(0.5);
-      fit(body, 176);
+      fit(body, this.geo.orbD);
     }
+    this.orbBody = body;
     this.orb.addChild(halo, body, this.orbText, this.orbLabel);
   }
 
@@ -262,7 +306,7 @@ export class GameView implements Presenter {
     }
     this.cellsLayer.removeChildren();
     this.cells = [];
-    const s = this.layout.cell;
+    const s = Math.min(this.geo.cw, this.geo.ch);
     for (let r = 0; r < REELS; r++) {
       const col: Cell[] = [];
       for (let row = 0; row < ROWS; row++) {
@@ -281,20 +325,24 @@ export class GameView implements Presenter {
   }
 
   private cellPos(reel: number, visRow: number) {
-    const s = this.layout.cell;
-    return { x: reel * s + s / 2, y: visRow * s + s / 2 };
+    const { cw, ch } = this.geo;
+    return { x: reel * cw + cw / 2, y: visRow * ch + ch / 2 };
   }
 
   private setCell(reel: number, visRow: number, name: string) {
     const c = this.cells[reel][visRow];
     c.name = name;
     c.sprite.texture = this.tex.symbols[name] ?? this.tex.symbols.L1;
-    fit(c.sprite, this.layout.cell * 0.9);
+    fit(c.sprite, this.symbolSize());
     c.sprite.alpha = 1;
     const p = this.cellPos(reel, visRow);
     c.sprite.position.set(p.x, p.y);
     c.glow.position.set(p.x, p.y);
     c.glow.alpha = 0;
+  }
+
+  private symbolSize() {
+    return Math.min(this.geo.cw, this.geo.ch) * 0.9;
   }
 
   private renderColumns() {
@@ -455,7 +503,7 @@ export class GameView implements Presenter {
 
   private async reveal(board: BoardSymbol[][]) {
     this.synth.play('spin');
-    const s = this.layout.cell;
+    const s = this.geo.ch;
     const h = s * ROWS;
     // Old symbols drop out of the globe.
     await this.tl.tween(220, (p) => {
@@ -503,14 +551,13 @@ export class GameView implements Presenter {
     this.synth.play('win', Math.min(10, count * 2));
     const pop = new Text({ text: this.cb.fmt(cents), style: textStyle(46, '#ffe9a8') });
     pop.anchor.set(0.5);
-    const s = this.layout.cell;
-    pop.position.set((s * REELS) / 2, (s * ROWS) / 2);
+    pop.position.set((this.geo.cw * REELS) / 2, (this.geo.ch * ROWS) / 2);
     this.fxLayer.addChild(pop);
     await this.tl.tween(700, (p) => {
       const k = Math.sin(Math.PI * Math.min(1, p * 1.4));
       for (const c of cells) {
         c.glow.alpha = 0.85 * k;
-        const base = this.layout.cell * 0.9;
+        const base = this.symbolSize();
         fit(c.sprite, base * (1 + 0.12 * k));
       }
       pop.alpha = p < 0.8 ? 1 : (1 - p) * 5;
@@ -534,14 +581,14 @@ export class GameView implements Presenter {
 
   /** Winning symbols melt; the survivors settle down and new ones snow in from the top. */
   private async tumble(exploding: Pos[], newSymbols: BoardSymbol[][]) {
-    const s = this.layout.cell;
+    const s = this.geo.ch;
     const gone = this.uniq(exploding);
     const goneCells = gone.map((p) => this.cells[p.reel][p.row - 1]);
     this.synth.play('melt');
     await this.tl.tween(260, (p) => {
       for (const c of goneCells) {
         c.sprite.alpha = 1 - p;
-        fit(c.sprite, s * 0.9 * (1 - 0.6 * p));
+        fit(c.sprite, this.symbolSize() * (1 - 0.6 * p));
         c.glow.alpha = 0.6 * (1 - p);
       }
     }, ease.inCubic);
