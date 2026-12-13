@@ -1,4 +1,4 @@
-import { Application, Container, Graphics, Sprite, Text, type TextStyleOptions } from 'pixi.js';
+import { Application, Container, Graphics, Sprite, Text, type Texture, type TextStyleOptions } from 'pixi.js';
 import type { Synth } from '../audio/synth';
 import type { Presenter } from '../game/roundController';
 import type { BetModeName, Book, BookEvent, BoardSymbol, Pos } from '../game/types';
@@ -22,15 +22,31 @@ const LAYOUTS = {
   portrait: {
     w: 1080, h: 1920, cell: 186,
     board: { x: 75, y: 470 },
-    logo: { x: 290, y: 30, w: 500 },
+    logo: { x: 470, y: 36, w: 480 },
     hero: { x: 0, y: 0, w: 0, show: false },
     orb: { x: 540, y: 410 },
     fsPanel: { x: 540, y: 1450 },
   },
 };
 type Layout = (typeof LAYOUTS)['landscape'];
+/** Design height of the portrait content: logo at the top down to the free-spin counter under the board. */
+const PORTRAIT_CONTENT_H = 1530;
 
 type Cell = { name: string; sprite: Sprite; glow: Sprite };
+
+/** Scale a sprite so its longer side is `size`, keeping the artwork's proportions. */
+function fit(sp: Sprite, size: number) {
+  sp.scale.set(size / Math.max(sp.texture.orig.width, sp.texture.orig.height));
+}
+
+/**
+ * Where the empty plaque sits inside each painted banner, as fractions of the image
+ * (centre x, centre y, width). The value text is fitted into it.
+ */
+const BANNER_PLAQUE = {
+  freespins: { cx: 0.5, cy: 0.662, w: 0.3 },
+  bigwin: { cx: 0.502, cy: 0.581, w: 0.44 },
+} as const;
 
 export type ViewCallbacks = {
   onWin(cents: number): void;
@@ -63,6 +79,7 @@ export class GameView implements Presenter {
   private fxLayer = new Container();
   private overlay = new Container();
   private frame = new Graphics();
+  private frameArt = new Sprite();
   private boardMask = new Graphics();
   private logo = new Sprite();
   private hero = new Sprite();
@@ -92,7 +109,9 @@ export class GameView implements Presenter {
     this.bg.texture = this.tex.scene.base;
     this.app.stage.addChild(this.bg, this.snow, this.world);
     this.world.addChild(this.logo, this.hero, this.boardLayer, this.orb, this.fsPanel, this.overlay);
-    this.boardLayer.addChild(this.frame, this.cellsLayer, this.fxLayer, this.boardMask);
+    this.boardLayer.addChild(this.frame, this.cellsLayer, this.fxLayer, this.boardMask, this.frameArt);
+    if (this.tex.frame) this.frameArt.texture = this.tex.frame;
+    this.frameArt.visible = !!this.tex.frame;
     this.cellsLayer.mask = this.boardMask;
     this.logo.texture = this.tex.logo;
     this.hero.texture = this.tex.hero;
@@ -128,20 +147,25 @@ export class GameView implements Presenter {
     const L = this.layout;
     const W = window.innerWidth;
     const H = window.innerHeight;
-    const s = Math.min(W / L.w, H / L.h);
-    this.world.scale.set(s);
-    this.world.position.set((W - L.w * s) / 2, (H - L.h * s) / 2);
-    const bs = Math.max(W / 1920, H / 1080);
-    this.bg.scale.set((1920 * bs) / this.bg.texture.width);
-    this.bg.position.set((W - 1920 * bs) / 2, (H - 1080 * bs) / 2);
+    if (L === LAYOUTS.portrait) {
+      // Portrait: fit the content (logo down to the free-spin counter) into the space above the
+      // bottom bar, so short phones don't have the bar over the last row of the board.
+      const bar = document.querySelector('.hud .bar')?.getBoundingClientRect().height ?? 200;
+      const contentH = PORTRAIT_CONTENT_H;
+      const s = Math.min(W / L.w, (H - bar) / contentH, H / L.h);
+      this.world.scale.set(s);
+      this.world.position.set((W - L.w * s) / 2, Math.max(0, (H - bar - contentH * s) / 2));
+    } else {
+      const s = Math.min(W / L.w, H / L.h);
+      this.world.scale.set(s);
+      this.world.position.set((W - L.w * s) / 2, (H - L.h * s) / 2);
+    }
+    this.layoutBg();
 
-    this.logo.width = L.logo.w;
-    this.logo.height = (L.logo.w * 300) / 560;
+    this.logo.scale.set(L.logo.w / this.logo.texture.orig.width);
     this.logo.position.set(L.logo.x, L.logo.y);
     this.hero.visible = L.hero.show;
-    this.hero.width = L.hero.w;
-    this.hero.height = (L.hero.w * 900) / 520;
-    this.hero.position.set(L.hero.x, L.hero.y);
+    this.placeHero();
     this.boardLayer.position.set(L.board.x, L.board.y);
     this.orb.position.set(L.orb.x, L.orb.y);
     this.fsPanel.position.set(L.fsPanel.x, L.fsPanel.y);
@@ -150,18 +174,58 @@ export class GameView implements Presenter {
     this.renderColumns();
   }
 
+  /** The background covers the whole window, cropping whichever edges overflow. */
+  private layoutBg() {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    this.bg.texture = this.sceneTexture();
+    const { width: tw, height: th } = this.bg.texture.orig;
+    const bs = Math.max(W / tw, H / th);
+    this.bg.scale.set(bs);
+    this.bg.position.set((W - tw * bs) / 2, (H - th * bs) / 2);
+  }
+
+  private sceneTexture() {
+    const t = this.tex.scene;
+    if (this.freeGame) return t.free;
+    return this.layout === LAYOUTS.portrait && t.portrait ? t.portrait : t.base;
+  }
+
+  /** Wren stands on the windowsill: her feet stay put whichever pose is showing. */
+  private placeHero() {
+    const L = this.layout;
+    const h = (L.hero.w * 900) / 520;
+    this.hero.scale.set(h / this.hero.texture.orig.height);
+    this.hero.position.set(L.hero.x + (L.hero.w - this.hero.width) / 2, L.hero.y);
+  }
+
+  private setHeroPose(win: boolean) {
+    const t = win && this.tex.heroWin ? this.tex.heroWin : this.tex.hero;
+    if (this.hero.texture === t) return;
+    this.hero.texture = t;
+    this.placeHero();
+  }
+
   private drawFrame() {
     const c = this.layout.cell;
     const w = c * REELS;
     const h = c * ROWS;
     const f = this.frame.clear();
+    const painted = !!this.tex.frame;
     // Frosted glass panel with a silver rim and snow piled along the top edge.
-    f.roundRect(-34, -34, w + 68, h + 68, 40).fill({ color: 0xcfe8ff, alpha: 0.22 }).stroke({ color: 0xe8f6ff, width: 6 });
-    f.roundRect(-14, -14, w + 28, h + 28, 26).fill({ color: 0x0a1838, alpha: 0.72 }).stroke({ color: 0x9cc8ef, width: 3 });
+    if (!painted) f.roundRect(-34, -34, w + 68, h + 68, 40).fill({ color: 0xcfe8ff, alpha: 0.22 }).stroke({ color: 0xe8f6ff, width: 6 });
+    f.roundRect(-14, -14, w + 28, h + 28, 26).fill({ color: 0x0a1838, alpha: 0.72 }).stroke({ color: 0x9cc8ef, width: painted ? 0 : 3 });
     for (let r = 1; r < REELS; r++) f.moveTo(r * c, 0).lineTo(r * c, h).stroke({ color: 0x9cc8ef, alpha: 0.18, width: 2 });
-    for (let x = -30; x < w + 30; x += 46) f.circle(x + 23, -34, 22 + ((x / 46) % 3) * 5).fill({ color: 0xffffff, alpha: 0.95 });
-    for (const [x, y] of [[-34, -34], [w + 34, -34], [-34, h + 34], [w + 34, h + 34]]) {
-      f.circle(x, y, 18).fill({ color: 0xd9e9f7 }).stroke({ color: 0x7fa3c8, width: 3 });
+    if (painted) {
+      // The painted frame's opening is about 82% of its width (see docs/ART_PROMPTS.md).
+      this.frameArt.anchor.set(0.5);
+      this.frameArt.scale.set(w / 0.82 / this.frameArt.texture.orig.width);
+      this.frameArt.position.set(w / 2, h / 2);
+    } else {
+      for (let x = -30; x < w + 30; x += 46) f.circle(x + 23, -34, 22 + ((x / 46) % 3) * 5).fill({ color: 0xffffff, alpha: 0.95 });
+      for (const [x, y] of [[-34, -34], [w + 34, -34], [-34, h + 34], [w + 34, h + 34]]) {
+        f.circle(x, y, 18).fill({ color: 0xd9e9f7 }).stroke({ color: 0x7fa3c8, width: 3 });
+      }
     }
     this.boardMask.clear().rect(0, 0, w, h).fill(0xffffff);
     this.tumbleText.position.set(w / 2, h + 70);
@@ -182,7 +246,13 @@ export class GameView implements Presenter {
     this.orbLabel.position.set(0, -100);
     this.orbText = new Text({ text: '1x', style: textStyle(54, '#ffe9a8') });
     this.orbText.anchor.set(0.5);
-    this.orb.addChild(halo, g, this.orbText, this.orbLabel);
+    let body: Graphics | Sprite = g;
+    if (this.tex.orb) {
+      body = new Sprite(this.tex.orb);
+      body.anchor.set(0.5);
+      fit(body, 176);
+    }
+    this.orb.addChild(halo, body, this.orbText, this.orbLabel);
   }
 
   private buildCells() {
@@ -219,8 +289,7 @@ export class GameView implements Presenter {
     const c = this.cells[reel][visRow];
     c.name = name;
     c.sprite.texture = this.tex.symbols[name] ?? this.tex.symbols.L1;
-    const size = this.layout.cell * 0.9;
-    c.sprite.width = c.sprite.height = size;
+    fit(c.sprite, this.layout.cell * 0.9);
     c.sprite.alpha = 1;
     const p = this.cellPos(reel, visRow);
     c.sprite.position.set(p.x, p.y);
@@ -332,7 +401,7 @@ export class GameView implements Presenter {
         await this.pulse(e.positions, 0x9fe6ff);
         this.synth.play('feature');
         this.synth.setMood('bright');
-        await this.banner('FREE SPINS', `${e.totalFs}`, 1800, 'The globe is shaken!');
+        await this.banner('FREE SPINS', `${e.totalFs}`, 1800, 'The globe is shaken!', this.tex.banners.freespins, BANNER_PLAQUE.freespins);
         return running;
       case 'freeSpinRetrigger':
         await this.pulse(e.positions, 0x9fe6ff);
@@ -355,7 +424,10 @@ export class GameView implements Presenter {
         return running;
       case 'wincap':
         this.synth.play('star');
-        await this.banner('MAX WIN', '10,000x', 2400, 'The wish came true');
+        this.setHeroPose(true);
+        // The painted banner already reads "MAX WIN 10,000x".
+        await this.banner('MAX WIN', '10,000x', 2400, 'The wish came true', this.tex.banners.maxwin, null);
+        this.setHeroPose(false);
         return running;
       case 'finalWin':
         this.cb.onWin(e.amount);
@@ -368,7 +440,7 @@ export class GameView implements Presenter {
   private setFree(on: boolean) {
     if (this.freeGame === on) return;
     this.freeGame = on;
-    this.bg.texture = on ? this.tex.scene.free : this.tex.scene.base;
+    this.layoutBg();
     this.orbLabel.text = on ? 'SNOWFALL · KEEPS' : 'SNOWFALL';
     if (!on) this.fsPanel.visible = false;
   }
@@ -439,7 +511,7 @@ export class GameView implements Presenter {
       for (const c of cells) {
         c.glow.alpha = 0.85 * k;
         const base = this.layout.cell * 0.9;
-        c.sprite.width = c.sprite.height = base * (1 + 0.12 * k);
+        fit(c.sprite, base * (1 + 0.12 * k));
       }
       pop.alpha = p < 0.8 ? 1 : (1 - p) * 5;
       pop.scale.set(0.7 + 0.3 * Math.min(1, p * 3));
@@ -469,7 +541,7 @@ export class GameView implements Presenter {
     await this.tl.tween(260, (p) => {
       for (const c of goneCells) {
         c.sprite.alpha = 1 - p;
-        c.sprite.width = c.sprite.height = s * 0.9 * (1 - 0.6 * p);
+        fit(c.sprite, s * 0.9 * (1 - 0.6 * p));
         c.glow.alpha = 0.6 * (1 - p);
       }
     }, ease.inCubic);
@@ -488,10 +560,48 @@ export class GameView implements Presenter {
     await this.tl.tween(360, (p) => moves.forEach((m, j) => (this.cells[m.reel][m.row].sprite.y = m.fromY + (targets[j] - m.fromY) * p)), ease.outBack);
   }
 
-  private async banner(title: string, value: string, ms: number, sub = '') {
+  /** A painted banner with the value fitted into its plaque (`plaque` null: the art carries the value). */
+  private paintedBanner(art: Texture, value: string, plaque: { cx: number; cy: number; w: number } | null, width: number) {
+    const L = this.layout;
+    const box = new Container();
+    const img = new Sprite(art);
+    img.anchor.set(0.5);
+    img.scale.set(width / art.orig.width);
+    box.addChild(img);
+    let v: Text | null = null;
+    if (plaque) {
+      v = new Text({ text: value, style: textStyle(96, '#ffe9a8') });
+      v.anchor.set(0.5);
+      v.position.set((plaque.cx - 0.5) * img.width, (plaque.cy - 0.5) * img.height);
+      box.addChild(v);
+    }
+    const fitValue = () => {
+      if (!v || !plaque) return;
+      v.scale.set(1);
+      v.scale.set(Math.min(1, (plaque.w * img.width) / v.width));
+    };
+    fitValue();
+    box.position.set(L.w / 2, L.h / 2);
+    return { box, value: v, fitValue };
+  }
+
+  private async banner(title: string, value: string, ms: number, sub = '', art: Texture | null = null, plaque: { cx: number; cy: number; w: number } | null = null) {
     const L = this.layout;
     const root = new Container();
     const dim = new Graphics().rect(0, 0, L.w, L.h).fill({ color: 0x020818, alpha: 0.55 });
+    if (art) {
+      const { box } = this.paintedBanner(art, value, plaque, Math.min(L.w * 0.86, 1000));
+      root.addChild(dim, box);
+      this.overlay.addChild(root);
+      await this.tl.tween(300, (p) => {
+        root.alpha = p;
+        box.scale.set(0.7 + 0.3 * ease.outBack(p));
+      }, ease.linear);
+      await this.tl.wait(ms);
+      await this.tl.tween(220, (p) => (root.alpha = 1 - p));
+      root.destroy({ children: true });
+      return;
+    }
     const plate = new Graphics().roundRect(-380, -170, 760, 340, 48).fill({ color: 0x0c2252, alpha: 0.92 }).stroke({ color: 0xe8f6ff, width: 5 });
     plate.position.set(L.w / 2, L.h / 2);
     const t = new Text({ text: title, style: textStyle(66, '#d9f2ff') });
@@ -522,17 +632,33 @@ export class GameView implements Presenter {
     const L = this.layout;
     const root = new Container();
     const dim = new Graphics().rect(0, 0, L.w, L.h).fill({ color: 0x020818, alpha: 0.6 });
-    const t = new Text({ text: tier, style: textStyle(110, '#d9f2ff') });
-    t.anchor.set(0.5);
-    t.position.set(L.w / 2, L.h / 2 - 80);
-    const v = new Text({ text: this.cb.fmt(0), style: textStyle(90, '#ffe9a8') });
-    v.anchor.set(0.5);
-    v.position.set(L.w / 2, L.h / 2 + 50);
-    root.addChild(dim, t, v);
+    // The painted banner reads "BIG WIN", so it is used for that tier only; MEGA and EPIC stay as text.
+    const art = tier === 'BIG WIN' ? this.tex.banners.bigwin : null;
+    let t: Container;
+    let v: Text;
+    let fitValue = () => {};
+    if (art) {
+      const b = this.paintedBanner(art, this.cb.fmt(0), BANNER_PLAQUE.bigwin, Math.min(L.w * 0.86, 1000));
+      t = b.box;
+      v = b.value!;
+      fitValue = b.fitValue;
+      root.addChild(dim, t);
+    } else {
+      const tt = new Text({ text: tier, style: textStyle(110, '#d9f2ff') });
+      tt.anchor.set(0.5);
+      tt.position.set(L.w / 2, L.h / 2 - 80);
+      t = tt;
+      v = new Text({ text: this.cb.fmt(0), style: textStyle(90, '#ffe9a8') });
+      v.anchor.set(0.5);
+      v.position.set(L.w / 2, L.h / 2 + 50);
+      root.addChild(dim, t, v);
+    }
     this.overlay.addChild(root);
+    this.setHeroPose(true);
     let ticks = 0;
     await this.tl.tween(2200, (p) => {
       v.text = this.cb.fmt(Math.round(cents * p));
+      fitValue();
       t.scale.set(1 + 0.06 * Math.sin(p * Math.PI * 6));
       if (Math.floor(p * 20) > ticks) {
         ticks = Math.floor(p * 20);
@@ -542,6 +668,7 @@ export class GameView implements Presenter {
     await this.tl.wait(900);
     await this.tl.tween(250, (p) => (root.alpha = 1 - p));
     root.destroy({ children: true });
+    this.setHeroPose(false);
   }
 }
 

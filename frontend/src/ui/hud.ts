@@ -1,4 +1,5 @@
 import { SYMBOL_NAMES, SYMBOL_SVG } from '../render/art';
+import { artUrl } from '../render/textures';
 
 export type FeConfig = {
   rtp: number;
@@ -64,6 +65,8 @@ export class Hud {
         <button class="full">Fullscreen</button></div>
         <form method="dialog"><button>Close</button></form></dialog>`;
     host.appendChild(this.root);
+    this.useButtonArt('.spin', 'spin_button', 'art-spin');
+    this.useButtonArt('.buy', 'buy_button', 'art-buy');
 
     const spin = $(this.root, '.spin');
     spin.addEventListener('click', () => (this.autoLeft > 0 ? this.stopAuto() : h.spin()));
@@ -201,6 +204,17 @@ export class Hud {
     this.h.stopAutoplay();
   }
 
+  /** Paint a button with its artwork once the file has loaded; otherwise it keeps its CSS look. */
+  private useButtonArt(sel: string, name: string, cls: string) {
+    const probe = new Image();
+    probe.onload = () => {
+      const el = $(this.root, sel);
+      el.style.backgroundImage = `url("${probe.src}")`;
+      el.classList.add(cls);
+    };
+    probe.src = artUrl(name);
+  }
+
   private renderAuto() {
     const s = $(this.root, '.spin span');
     s.textContent = this.autoLeft > 0 ? (this.autoLeft === Infinity ? 'STOP ∞' : `STOP ${this.autoLeft}`) : 'SPIN';
@@ -212,7 +226,9 @@ export class Hud {
     for (const entry of cfg?.symbols ?? []) {
       for (const [k, v] of Object.entries(entry)) if (v.paytable) pays.set(k, Object.assign({}, ...v.paytable));
     }
-    const img = (k: string) => `<img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(SYMBOL_SVG[k]())}" />`;
+    // Painted symbol when its file exists, the drawn placeholder otherwise.
+    const svg = (k: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(SYMBOL_SVG[k]())}`;
+    const img = (k: string) => `<img alt="" src="${artUrl(k)}" data-fallback="${svg(k)}" />`;
     const rows = ['H1', 'H2', 'H3', 'H4', 'H5', 'L1', 'L2', 'L3', 'L4']
       .map((k) => {
         const p = pays.get(k) ?? {};
@@ -241,5 +257,11 @@ export class Hud {
       <p>Base game RTP ${rtp('base')}.</p>
       <p class="fine">Every outcome is decided by the Stake Engine server before any animation starts; the board only displays it.
       Malfunction voids all pays and plays. If the connection drops, the round resumes where it stopped and is settled once.</p>`;
+    for (const im of this.root.querySelectorAll<HTMLImageElement>('.rules-body img[data-fallback]')) {
+      im.onerror = () => {
+        im.onerror = null;
+        im.src = im.dataset.fallback!;
+      };
+    }
   }
 }

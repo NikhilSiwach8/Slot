@@ -1,5 +1,5 @@
 import './style.css';
-import { DisplayAmount } from 'stake-engine';
+import { DisplayAmount, ParseAmount } from 'stake-engine';
 import { Synth } from './audio/synth';
 import { RoundController } from './game/roundController';
 import type { BetModeName } from './game/types';
@@ -41,7 +41,13 @@ async function main() {
   let autoplay = false;
   let hud: Hud | null = null;
 
-  const money = (amount: number) => DisplayAmount({ amount: Math.round(amount), currency } as Parameters<typeof DisplayAmount>[0]);
+  const money = (amount: number) => {
+    const bal = { amount: Math.round(amount), currency } as Parameters<typeof DisplayAmount>[0];
+    const plain = DisplayAmount(bal);
+    // Whole-unit currencies (e.g. Gold Coins) would show a 0.10 win as "0"; give fractions two decimals.
+    const fractional = ParseAmount(bal.amount) % 1 !== 0;
+    return fractional && plain === DisplayAmount(bal, { decimals: 0 }) ? DisplayAmount(bal, { decimals: 2 }) : plain;
+  };
   const fmtCents = (cents: number) => money((cents / 100) * roundBet);
 
   const view = new GameView(synth, {

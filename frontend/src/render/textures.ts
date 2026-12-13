@@ -1,4 +1,4 @@
-import { Texture } from 'pixi.js';
+import { Assets, Texture } from 'pixi.js';
 import { HERO_SVG, LOGO_SVG, SCENE_SVG, SYMBOL_SVG } from './art';
 
 async function rasterize(svg: string, w: number, h: number, scale: number): Promise<Texture> {
@@ -23,11 +23,30 @@ function radial(size: number, stops: [number, string][]): Texture {
   return Texture.from(c);
 }
 
+/** Painted artwork in public/art/. Any file that is missing falls back to the drawn placeholder. */
+const ART_BASE = `${import.meta.env.BASE_URL}art/`;
+export const artUrl = (name: string) => `${ART_BASE}${name}.webp`;
+
+async function art(name: string): Promise<Texture | null> {
+  try {
+    const head = await fetch(artUrl(name), { method: 'HEAD' });
+    if (!head.ok || !(head.headers.get('content-type') ?? '').startsWith('image/')) return null;
+    return await Assets.load<Texture>(artUrl(name));
+  } catch {
+    return null;
+  }
+}
+
 export type TextureBank = {
   symbols: Record<string, Texture>;
   hero: Texture;
+  /** Celebrating pose for big wins; null when only the placeholder exists. */
+  heroWin: Texture | null;
   logo: Texture;
-  scene: { base: Texture; free: Texture };
+  scene: { base: Texture; free: Texture; portrait: Texture | null };
+  frame: Texture | null;
+  orb: Texture | null;
+  banners: { freespins: Texture | null; bigwin: Texture | null; maxwin: Texture | null };
   glow: Texture;
   flake: Texture;
 };
@@ -36,19 +55,32 @@ export async function loadTextures(cell: number): Promise<TextureBank> {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const scale = dpr * (cell / 200);
   const symbols: Record<string, Texture> = {};
-  await Promise.all(Object.entries(SYMBOL_SVG).map(async ([k, f]) => (symbols[k] = await rasterize(f(), 200, 200, scale))));
+  await Promise.all(
+    Object.entries(SYMBOL_SVG).map(async ([k, f]) => (symbols[k] = (await art(k)) ?? (await rasterize(f(), 200, 200, scale)))),
+  );
   const sceneScale = Math.max(0.6, Math.min(1.25, dpr * Math.max(window.innerWidth / 1920, window.innerHeight / 1080)));
-  const [hero, logo, base, free] = await Promise.all([
-    rasterize(HERO_SVG(), 520, 900, dpr * 0.8),
-    rasterize(LOGO_SVG(), 560, 300, dpr * 0.8),
-    rasterize(SCENE_SVG(false), 1920, 1080, sceneScale),
-    rasterize(SCENE_SVG(true), 1920, 1080, sceneScale),
+  const [hero, heroWin, logo, base, free, portrait, frame, orb, bFree, bBig, bMax] = await Promise.all([
+    art('hero').then((t) => t ?? rasterize(HERO_SVG(), 520, 900, dpr * 0.8)),
+    art('hero_win'),
+    art('logo').then((t) => t ?? rasterize(LOGO_SVG(), 560, 300, dpr * 0.8)),
+    art('bg_base').then((t) => t ?? rasterize(SCENE_SVG(false), 1920, 1080, sceneScale)),
+    art('bg_free').then((t) => t ?? rasterize(SCENE_SVG(true), 1920, 1080, sceneScale)),
+    art('bg_base_portrait'),
+    art('frame'),
+    art('orb'),
+    art('banner_freespins'),
+    art('banner_bigwin'),
+    art('banner_maxwin'),
   ]);
   return {
     symbols,
     hero,
+    heroWin,
     logo,
-    scene: { base, free },
+    scene: { base, free, portrait },
+    frame,
+    orb,
+    banners: { freespins: bFree, bigwin: bBig, maxwin: bMax },
     glow: radial(256, [[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(255,255,255,0.55)'], [1, 'rgba(255,255,255,0)']]),
     flake: radial(32, [[0, 'rgba(255,255,255,1)'], [0.4, 'rgba(255,255,255,0.6)'], [1, 'rgba(255,255,255,0)']]),
   };
