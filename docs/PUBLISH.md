@@ -39,7 +39,7 @@ npm ci
 npm run build
 ```
 
-`dist/` is static files only (about 83 MB: art is lossless WebP at full resolution, clips are H.264 CRF 16). It has relative paths (`base: './'`), bundles the Fredoka font, makes no
+`dist/` is static files only (about 78 MB: art is lossless WebP at full resolution, symbols capped at 1024 px; clips are H.264 CRF 16). It has relative paths (`base: './'`), bundles the Fredoka font, makes no
 external requests and has no CDN scripts.
 
 `dist/books/` is the demo sample. It is only read when the page opens without `sessionID` and `rgs_url`, never on Stake.
