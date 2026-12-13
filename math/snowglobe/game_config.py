@@ -21,7 +21,7 @@ REELS = 5
 # Base game: resets every paid spin and tops out at 10x.
 BASE_LADDER = [1, 2, 3, 5, 8, 10]
 # Free spins: never resets during the feature and climbs further, so 10,000x is reachable.
-FS_LADDER = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 75, 100]
+FS_LADDER = [1, 2, 3, 5, 8, 10, 15, 20, 25, 30, 40, 50, 75, 100]
 
 # Book strata (criteria). Each book belongs to exactly one stratum; calibrate.py weights
 # books by P(stratum) / N(books in stratum).
@@ -38,7 +38,9 @@ SIM_ALLOCATION = {
 # (dense Glass Wilds) and kept only if they end on the 10,000x cap -- the same pattern as the
 # SDK sample games (force_wincap + a dedicated wincap reel). Its probability per paid round is
 # fixed here and reported; calibration then balances the rest of the mode around it.
-P_WINCAP = {"base": 1 / 2_000_000, "bonus": 1 / 40_000}
+P_WINCAP = {"base": 1 / 8_000_000, "bonus": 1 / 100_000}
+# Bought features: share that starts with 5 Snow Globes (fixed); the 3 / 4 split is calibrated.
+BUY_Q5 = 0.05
 WINCAP_SCATTERS = {4: 1, 5: 1}
 # Number of Snow Globes forced onto the first reveal for each feature stratum.
 FORCED_SCATTERS = {"fs3": 3, "fs4": 4, "fs5": 5, "buy3": 3, "buy4": 4, "buy5": 5}
@@ -75,15 +77,15 @@ class GameConfig(Config):
         # ---------------------------------------------------------------- paytable (x bet, per way)
         # All values are multiples of 0.1, so every payout is a whole number of 10-cent steps.
         pays = {
-            "H1": (0.5, 1.5, 5.0),  # Clockwork Robin
-            "H2": (0.4, 1.0, 3.0),  # Brass Winding Key
-            "H3": (0.3, 0.8, 2.0),  # Music Box
-            "H4": (0.2, 0.6, 1.5),  # Tiny Lighthouse
-            "H5": (0.2, 0.5, 1.0),  # Glass Sleigh-Bell
-            "L1": (0.1, 0.2, 0.5),  # Ruby Marble
-            "L2": (0.1, 0.2, 0.5),  # Emerald Marble
-            "L3": (0.1, 0.2, 0.4),  # Sapphire Marble
-            "L4": (0.1, 0.2, 0.4),  # Amber Marble
+            "H1": (0.3, 0.8, 3.0),  # Clockwork Robin
+            "H2": (0.3, 0.6, 2.0),  # Brass Winding Key
+            "H3": (0.2, 0.5, 1.5),  # Music Box
+            "H4": (0.2, 0.4, 1.0),  # Tiny Lighthouse
+            "H5": (0.1, 0.3, 0.8),  # Glass Sleigh-Bell
+            "L1": (0.1, 0.2, 0.4),  # Ruby Marble
+            "L2": (0.1, 0.2, 0.4),  # Emerald Marble
+            "L3": (0.1, 0.1, 0.3),  # Sapphire Marble
+            "L4": (0.1, 0.1, 0.3),  # Amber Marble
         }
         self.paytable = {}
         for sym, values in pays.items():
@@ -115,7 +117,7 @@ class GameConfig(Config):
             },
             "bonus": {
                 "cost": 100.0,
-                "tier_mix": {"3": 0.70, "4": 0.25, "5": 0.05},  # calibrated (3 vs 4, 5 fixed)
+                "tier_mix": {"3": 0.80, "4": 0.15, "5": BUY_Q5},  # calibrated (3 vs 4; 5 fixed)
             },
         }
         self.load_calibration()

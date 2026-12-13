@@ -5,6 +5,8 @@ Rules the math relies on:
     Wild could never pay; the game rules say Wilds land on reels 2-5.
   * Snow Globes ("S") are spaced >= ROWS apart cyclically, so a 5-row window holds at most
     one Snow Globe per reel. The SDK's forced-scatter board draw depends on this.
+  * Snow Globes and Glass Wilds are spaced evenly along each reel (not dropped at random), so
+    the feature strength comes from the design rather than from lucky clumps of Wilds.
   * Paying symbols are laid out in stacks. On a 5 x 5 ways grid, stacking is what keeps the
     hit rate and the length of tumble chains under control.
   * Every strip in a set has the same length (SDK CSV format).
@@ -36,23 +38,25 @@ PROFILE = [
     drop(BASE, ["L4", "H2"]),
 ]
 
-# Free-spin strips carry fewer distinct symbols per reel, so wins and tumble chains are
-# more frequent there: that is what lets the Snowfall orb climb during the feature.
+# Free-spin strips are mostly marbles, with fewer marble colours per reel. Cheap marble wins
+# tumble often and push the Snowfall orb up; the rarer high symbols then land on a big
+# multiplier. That is where the feature's long tail comes from.
+FS = {"H1": 2, "H2": 2, "H3": 3, "H4": 3, "H5": 4, "L1": 14, "L2": 14, "L3": 14, "L4": 14}
 PROFILE_FS = [
-    drop(BASE, ["L4"]),
-    drop(BASE, ["L1", "L4", "H4"]),
-    drop(BASE, ["L2", "L4", "H5"]),
-    drop(BASE, ["L3", "L1", "H3"]),
-    drop(BASE, ["L4", "L2", "H2"]),
+    drop(FS, ["L4"]),
+    drop(FS, ["L1", "L4"]),
+    drop(FS, ["L2", "L4"]),
+    drop(FS, ["L3", "L1"]),
+    drop(FS, ["L4", "L2"]),
 ]
 
 STRIP_SETS = {
     # Base game: Snow Globes on every reel, Glass Wilds on reels 2-5.
-    "BR0": {"S": [2, 2, 2, 2, 2], "W": [0, 1, 1, 1, 1], "stack": [2, 3, 4], "profile": PROFILE},
+    "BR0": {"S": [2, 2, 2, 2, 2], "W": [0, 1, 1, 1, 1], "stack": [2, 2, 3], "profile": PROFILE, "seed": 20261213},
     # Free spins: leaner symbol mix, more Glass Wilds, Snow Globes for retriggers.
-    "FR0": {"S": [1, 1, 1, 1, 1], "W": [0, 5, 5, 5, 5], "stack": [2, 3, 4], "profile": PROFILE_FS},
+    "FR0": {"S": [1, 1, 1, 1, 1], "W": [0, 2, 3, 2, 3], "stack": [1, 2, 3], "profile": PROFILE_FS, "seed": 20261218},
     # Max-win stratum only (see game_config.py): dense Glass Wilds so the orb climbs fast.
-    "FRWCAP": {"S": [1, 1, 1, 1, 1], "W": [0, 14, 14, 14, 14], "stack": [3, 4, 5], "profile": PROFILE_FS},
+    "FRWCAP": {"S": [1, 1, 1, 1, 1], "W": [0, 10, 10, 10, 10], "stack": [1, 2, 3], "profile": PROFILE_FS, "seed": 20261219},
 }
 
 
@@ -80,17 +84,23 @@ def build_reel(n_scatter, n_wild, profile, stack, rng):
             i = (offset + k * gap) % LENGTH
             reel[i] = "S"
             special.add(i)
-    free = [i for i in range(LENGTH) if i not in special]
-    for i in rng.sample(free, n_wild):
-        reel[i] = "W"
+    if n_wild:
+        gap = LENGTH / n_wild
+        offset = rng.uniform(0, gap)
+        for k in range(n_wild):
+            i = int(offset + k * gap) % LENGTH
+            while i in special:
+                i = (i + 1) % LENGTH
+            reel[i] = "W"
+            special.add(i)
     return reel
 
 
 def main():
     out_dir = os.path.join(os.path.dirname(os.path.realpath(__file__)), "reels")
     os.makedirs(out_dir, exist_ok=True)
-    for idx, (name, spec) in enumerate(STRIP_SETS.items()):
-        rng = random.Random(20261213 + idx)
+    for name, spec in STRIP_SETS.items():
+        rng = random.Random(spec["seed"])
         reels = [build_reel(spec["S"][r], spec["W"][r], spec["profile"][r], spec["stack"], rng) for r in range(REELS)]
         with open(os.path.join(out_dir, f"{name}.csv"), "w", encoding="UTF-8") as f:
             for i in range(LENGTH):

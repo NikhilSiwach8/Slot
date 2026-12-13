@@ -2,7 +2,7 @@
     "workingName": "SNOWGLOBE: The Keeper's Wish",
     "frontendConfig": {
         "file": "fe_config.json",
-        "sha256": "297b5b8f9a80e7e7ca1416181f95fedc13b3d7704ea1137f7ab3081286088860"
+        "sha256": "e9502da88dceddb7a475d2462eb6c3e55bd9d0ac2206c7f161900f4604c958a3"
     },
     "gameID": "snowglobe",
     "rtp": 96.2,
@@ -11,7 +11,7 @@
     "providerNumber": 0,
     "standardForceFile": {
         "file": "force.json",
-        "sha256": "dce12cb8a88cf2d42653f63380033b0edcc72615830ff91c136a4cc04d4fcce1"
+        "sha256": "964efde5eda7363057ef88bb66f69036e0d159166fcbe2e05eb63fd467a244a2"
     },
     "bookShelfConfig": [
         {
@@ -19,12 +19,12 @@
             "tables": [
                 {
                     "file": "lookUpTable_base_0.csv",
-                    "sha256": "328a3a2bbb84087303eaf7246d7114c525f3d6d908dad5c87f9a9328dc087cfb"
+                    "sha256": "453e95f0620323707011eda59a5b5a376d30705bcac5e3069897ddb5b16346b7"
                 }
             ],
             "cost": 1.0,
             "rtp": 0.962,
-            "std": 13.11,
+            "std": 15.35,
             "bookLength": 1000000,
             "feature": true,
             "autoEndRoundDisabled": false,
@@ -32,11 +32,11 @@
             "maxWin": 10000,
             "booksFile": {
                 "file": "books_base.jsonl.zst",
-                "sha256": "594e76ce20d3a2a4798b09184efbe71aab0e12aeceb0dcb56041cf3faf73e345"
+                "sha256": "2f7586771e76fd217829105c898a611dc028334b7ffbc94ca45a3b33e71c47a8"
             },
             "forceFile": {
                 "file": "force_record_base.json",
-                "sha256": "0fd8dce95a11595cdb0b459aa2fe0f1ee57ee64f2ab7123ccfb52641189a70e7"
+                "sha256": "024148303e5c85d561f9cffbefbe1f23c32c810f75e17370a15563a8ffd6111e"
             }
         },
         {
@@ -44,12 +44,12 @@
             "tables": [
                 {
                     "file": "lookUpTable_bonus_0.csv",
-                    "sha256": "ed6ea222974321887cca9da020818353c6f874cee85299ac2e8fde9107029f31"
+                    "sha256": "d00985044e4056b5c1747ff67cfd6a594801f2ff3bdf208b84f052b98ebab896"
                 }
             ],
             "cost": 100.0,
             "rtp": 0.962,
-            "std": 1.95,
+            "std": 1.89,
             "bookLength": 1000000,
             "feature": false,
             "autoEndRoundDisabled": false,
@@ -57,11 +57,11 @@
             "maxWin": 10000,
             "booksFile": {
                 "file": "books_bonus.jsonl.zst",
-                "sha256": "17c5261ef1e96100bf8680409975ff9102c0eb7309e893ce3c98d26845a97e20"
+                "sha256": "9e780d36aacc5f07af3ce83325da9cf6a10b5004d7370f41bfab2a6952bf04d2"
             },
             "forceFile": {
                 "file": "force_record_bonus.json",
-                "sha256": "444872cc08d781b08e5d6315dbdd136c03d27af4aeac8d880c61f1afcafa9a52"
+                "sha256": "a1c1af0dec261b69b0312617b5cc803d9a9132b9fc0238d24220510aa8c8d32e"
             }
         }
     ]

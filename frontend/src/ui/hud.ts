@@ -234,7 +234,7 @@ export class Hud {
       <h3>Free Spins</h3>
       <p>${img('S')} 3, 4 or 5 <b>Snow Globes</b> on the board after the tumbles award 10, 12 or 15 free spins.
       During free spins the Snowfall orb <b>never resets</b> and keeps climbing:
-      1x, 2x, 3x, 4x, 5x, 6x, 8x, 10x, 12x, 15x, 20x, 25x, 30x, 40x, 50x, 75x, 100x.
+      1x, 2x, 3x, 5x, 8x, 10x, 15x, 20x, 25x, 30x, 40x, 50x, 75x, 100x.
       3 or more Snow Globes during free spins add 5 more spins (up to 50 in total).</p>
       <h3>Buy Free Spins</h3>
       <p>Costs 100x the bet and starts the feature straight away with 3, 4 or 5 Snow Globes. RTP ${rtp('bonus')}.</p>

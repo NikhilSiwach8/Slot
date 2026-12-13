@@ -10,8 +10,8 @@ stratum therefore gets exactly its probability mass in the lookup table.
 One lever per bet mode, solved in closed form (RTP is linear in it):
   * base:  p_fs  -- probability that a paid spin triggers free spins. The 3/4/5 Snow Globe
            split of those triggers is fixed in game_config.py.
-  * bonus: q5    -- share of bought features that start with 5 Snow Globes; the rest is split
-           evenly between 3 and 4.
+  * bonus: q4    -- share of bought features that start with 4 Snow Globes. The 5 Snow Globe
+           share is fixed (BUY_Q5 in game_config.py); the rest start with 3.
 Book contents never depend on the levers, so no re-simulation is needed.
 
 Outputs (per mode): library/publish_files/lookUpTable_<mode>_0.csv, calibration.json,
@@ -28,12 +28,12 @@ from collections import defaultdict
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
 
-from game_config import CALIBRATION_FILE, STRATA, GameConfig  # noqa: E402
+from game_config import BUY_Q5, CALIBRATION_FILE, STRATA, GameConfig  # noqa: E402
 
 TARGET_RTP = 0.9620  # inside Stake's submission window with margin; both modes identical
 TOTAL_WEIGHT = 10**15  # integer weights; sum stays far below uint64 max
 P_FS_BOUNDS = (1 / 600, 1 / 80)
-Q5_BOUNDS = (0.01, 0.60)
+Q4_BOUNDS = (0.01, 0.40)
 
 
 def read_mode_books(config, mode):
@@ -87,9 +87,9 @@ def solve_lever(config, mode, stats):
     else:
 
         def set_lever(x):
-            params["tier_mix"] = {"3": (1 - x) / 2, "4": (1 - x) / 2, "5": x}
+            params["tier_mix"] = {"3": 1 - BUY_Q5 - x, "4": x, "5": BUY_Q5}
 
-        bounds, name = Q5_BOUNDS, "q5"
+        bounds, name = Q4_BOUNDS, "q4"
     set_lever(0.0)
     r0 = rtp_of(config, mode, stats)
     set_lever(0.01)

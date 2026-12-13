@@ -42,15 +42,15 @@ Kept deliberately simple: one board, one multiplier, one feature.
 
 | Symbol | Name | 3 | 4 | 5 |
 |---|---|---:|---:|---:|
-| H1 | Clockwork Robin | 0.5 | 1.5 | 5.0 |
-| H2 | Brass Winding Key | 0.4 | 1.0 | 3.0 |
-| H3 | Music Box | 0.3 | 0.8 | 2.0 |
-| H4 | Tiny Lighthouse | 0.2 | 0.6 | 1.5 |
-| H5 | Glass Sleigh-Bell | 0.2 | 0.5 | 1.0 |
-| L1 | Ruby Marble | 0.1 | 0.2 | 0.5 |
-| L2 | Emerald Marble | 0.1 | 0.2 | 0.5 |
-| L3 | Sapphire Marble | 0.1 | 0.2 | 0.4 |
-| L4 | Amber Marble | 0.1 | 0.2 | 0.4 |
+| H1 | Clockwork Robin | 0.3 | 0.8 | 3.0 |
+| H2 | Brass Winding Key | 0.3 | 0.6 | 2.0 |
+| H3 | Music Box | 0.2 | 0.5 | 1.5 |
+| H4 | Tiny Lighthouse | 0.2 | 0.4 | 1.0 |
+| H5 | Glass Sleigh-Bell | 0.1 | 0.3 | 0.8 |
+| L1 | Ruby Marble | 0.1 | 0.2 | 0.4 |
+| L2 | Emerald Marble | 0.1 | 0.2 | 0.4 |
+| L3 | Sapphire Marble | 0.1 | 0.1 | 0.3 |
+| L4 | Amber Marble | 0.1 | 0.1 | 0.3 |
 | W | Glass Wild | substitutes for all paying symbols; reels 2–5 only | | |
 | S | Snow Globe | scatter; triggers free spins; never pays or melts | | |
 
@@ -68,7 +68,7 @@ multiple of 0.1, so every payout is a whole number of 10-cent steps.
 | | Ladder |
 |---|---|
 | Base game | 1x → 2x → 3x → 5x → 8x → **10x** (top). Resets to 1x on every paid spin. |
-| Free spins | 1x, 2x, 3x, 4x, 5x, 6x, 8x, 10x, 12x, 15x, 20x, 25x, 30x, 40x, 50x, 75x, **100x**. Never resets during the feature. |
+| Free spins | 1x, 2x, 3x, 5x, 8x, 10x, 15x, 20x, 25x, 30x, 40x, 50x, 75x, **100x**. Never resets during the feature. |
 
 **Change from the original pitch:** the pitch said the orb tops out at 10x. With a 10x ceiling,
 10,000x isn't reachable. The free-spin ladder was therefore extended to 100x. The base game
@@ -79,8 +79,8 @@ still stops at 10x.
 - Snow Globes are counted **after the tumbles**. 3 / 4 / 5 award **10 / 12 / 15** free spins.
 - During free spins, 3 or more Snow Globes add **5 spins**, up to 50 in total.
 - The Snowfall orb starts the feature at 1x and keeps every step it gains until the feature ends.
-- The free-spin reels have more Glass Wilds and fewer symbol types per reel. That is what makes
-  the orb climb.
+- The free-spin reels are marble-heavy, with Glass Wilds spaced evenly along reels 2–5. Marble
+  wins come often, so the orb climbs steadily; the premium symbols are rarer than in the base game.
 
 ## Buy Free Spins
 
@@ -100,13 +100,14 @@ still stops at 10x.
   - Both modes: a **max-win** stratum. These are free-spin features played on a dedicated
     strip with dense Glass Wilds (`FRWCAP`), kept only when they end on the 10,000x cap. This is
     the same `force_wincap` pattern the SDK sample games use. Its probability is fixed: 1 in
-    2,000,000 paid spins in the base game, 1 in 40,000 bought features. On the normal strips
-    10,000x is possible but far rarer.
+    8,000,000 paid spins in the base game, 1 in 100,000 bought features. The normal strips also
+    reach 10,000x, so the overall max-win rate is higher: about 1 in 4.1 million base spins and
+    1 in 49,000 bought features.
 - **Weights.** Each stratum gets its exact probability. A book's weight is
   P(stratum) ÷ (books in that stratum), written with exact integer stratum sums.
 - **Calibration.** One lever per mode, solved in closed form to hit 96.20%:
   - Base mode: the free-spin trigger probability.
-  - Bonus mode: the share of 5-Snow-Globe features.
+  - Bonus mode: the share of 4-Snow-Globe features (5 Snow Globes fixed at 5%, 3 Snow Globes take the rest).
 - The calibration results are in `math/snowglobe/library/reports/math_report.md`.
 
 Run (from `vendor/math-sdk`):
